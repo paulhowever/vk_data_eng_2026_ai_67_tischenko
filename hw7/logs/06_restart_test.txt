@@ -1,0 +1,24 @@
+2026-12-08T12:57:04+03:00 kill -9 decision service pid 39166 after processed=75
+$ kafka-consumer-groups.sh --describe --group decision-service   (right after kill)
+
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+decision-service vacancies       0          75              150             75              rdkafka-3954eaa6-df9e-4396-9a40-72251afe3d2a /178.128.69.202 rdkafka
+./run_pipeline.sh: line 7: 39166 Killed: 9               $PY -m streaming.decision_service > logs/04_decision_run1.txt 2>&1
+
+2026-12-08T12:57:05+03:00 waiting 120 s
+$ kafka-consumer-groups.sh --describe --group decision-service   (after 120 s, before restart)
+
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+decision-service vacancies       0          75              150             75              -               -               -
+
+2026-12-08T12:59:07+03:00 restart decision service
+
+2026-12-08T13:02:19+03:00 all messages processed
+$ kafka-consumer-groups.sh --describe --group decision-service
+
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+decision-service vacancies       0          150             150             0               rdkafka-250b4277-f963-4e00-a9b4-7de0bb7f3e6d /178.128.69.202 rdkafka
+$ kafka-consumer-groups.sh --describe --group iceberg-sink
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+iceberg-sink    answers         0          150             150             0               rdkafka-17d6a08d-c205-4d68-a8ec-5561b659dd06 /178.128.69.202 rdkafka

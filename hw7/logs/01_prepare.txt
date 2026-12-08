@@ -1,0 +1,11 @@
+silver silver.php_vacancies: 5,382 vacancies of the PHP segment
+descriptions joined from bronze.it_vacancies by vacancy_id: 5,382
+ordered by published_at desc, vacancy_id desc; dropped 1,397 vacancies with an already seen description; unique descriptions 3,985
+wrote 150 vacancies to hw7/data/batch.jsonl
+published_at from 2024-09-14 down to 2024-09-13; vacancy_id first 107278654, last 87663797
+description length: min 251, median 1,816, max 6,402 chars
+  2024-09-14  107278654  Программист PHP bitrix
+  2024-09-14  107276814  PHP-разработчик
+  2024-09-14  107275014  PHP Developer / Web разработчик (1С Битрикс: управление сайтом)
+  2024-09-14  107226618  PHP-программист
+  2024-09-14  107156508  Программист PHP

@@ -1,0 +1,291 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[russian]{babel}
+\setmainfont{cmunrm.otf}[BoldFont=cmunbx.otf,ItalicFont=cmunti.otf,BoldItalicFont=cmunbi.otf]
+\setsansfont{cmunss.otf}[BoldFont=cmunsx.otf,ItalicFont=cmunsi.otf,BoldItalicFont=cmunso.otf]
+\setmonofont{cmuntt.otf}[BoldFont=cmuntb.otf,ItalicFont=cmunit.otf,BoldItalicFont=cmuntx.otf]
+
+\usepackage[left=20mm,right=15mm,top=18mm,bottom=20mm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage[labelsep=period,font=small,skip=3pt]{caption}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfauthor={Тищенко П. В.},pdftitle={Потоковая обработка вакансий PHP: Kafka, decision model, Iceberg}]{hyperref}
+
+\definecolor{accent}{HTML}{2F5D9C}
+\definecolor{ok}{HTML}{1E7A45}
+\definecolor{bad}{HTML}{B3261E}
+\definecolor{codebg}{HTML}{F4F5F8}
+\definecolor{cmt}{HTML}{6B7280}
+
+\setlength{\parindent}{1cm}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=1pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\intextsep}{6pt}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  columns=fixed,
+  basewidth=0.525em,
+  keepspaces=true,
+  breaklines=true,
+  backgroundcolor=\color{codebg},
+  frame=leftline,
+  rulecolor=\color{accent},
+  framerule=1.5pt,
+  xleftmargin=6pt,
+  framexleftmargin=4pt,
+  aboveskip=4pt,
+  belowskip=6pt,
+  showstringspaces=false,
+  extendedchars=true,
+  moredelim=[is][\color{bad}\bfseries]{@@}{@@},
+  moredelim=[is][\color{ok}\bfseries]{++}{++},
+  moredelim=[is][\color{cmt}]{~~}{~~}
+}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newtcolorbox{keybox}{enhanced,breakable,colback=accent!6,colframe=accent,boxrule=0.6pt,arc=0pt,left=5pt,right=5pt,top=3pt,bottom=3pt,before upper={\setlength{\parindent}{0pt}}}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{15mm}
+  {\large Домашнее задание №\,7\par}
+  {\large «Потоковая обработка больших данных»\par}
+  \vspace{40mm}
+  {\LARGE\bfseries Kafka $\to$ decision model $\to$ Iceberg\\[4pt] потоковый конвейер разметки вакансий\par}
+  \vspace{8mm}
+  {\normalsize Грейд и формат работы 150 свежих вакансий из слоя silver ДЗ\,6\\ Вариант 5: «Программист, разработчик на PHP»\par}
+  \vfill
+  \begin{flushright}
+    \begin{tabular}{@{}l@{}}
+      Выполнил: \textbf{Тищенко Павел Валерьевич}\\
+      Группа ИИИ-3-ИнжДан-1-1 (J3310), №\,16\\
+      Репозиторий: \url{https://github.com/paulhowever/vk_data_eng_2026_ai_67_tischenko}, каталог \code{hw7/}
+    \end{tabular}
+  \end{flushright}
+  \vspace{25mm}
+  {2026\par}
+\end{titlepage}
+
+\section{Стенд и архитектура}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Стенд}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Машина & Apple M5, 10 ядер, 16 ГБ RAM, macOS; Python 3.13, uv \\
+Kafka & \code{apache/kafka:4.1.0}, один контейнер в режиме KRaft (broker + controller), \code{localhost:9092} (\code{hw7/docker-compose.yml}) \\
+Модель & Ollama 0.40 на хосте (Metal), \code{qwen2.5:3b}, \code{temperature=0}, ответ ограничен JSON-схемой (structured outputs) \\
+Клиенты & \code{confluent-kafka} (librdkafka), проверка сообщений \code{jsonschema} \\
+Iceberg & PyIceberg 0.12, тот же SQLite-каталог, что в ДЗ\,6 (\code{hw6/catalog/catalog.db}), warehouse \code{s3://hh-iceberg/warehouse} в RustFS; таблица \code{stream.vacancy\_answers} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}
+batch.jsonl --producer--> [vacancies] --decision-service (group decision-service)--> [answers]
+                                              |  2 questions x N chunks                 |
+                                              v                                         v
+                                   Ollama qwen2.5:3b (:11434)        sink (group iceberg-sink) --> stream.vacancy_answers
+\end{lstlisting}
+Каждый сервис --- отдельный процесс (\code{uv run python -m streaming.<сервис>}), общаются только через Kafka; модель работает отдельным сервером Ollama и вызывается по HTTP. Журналы всех запусков --- \code{hw7/logs}.
+
+\section{Этап 1. Батч из слоя silver}
+
+\code{streaming.prepare} читает \code{silver.php\_vacancies} (5\,382 вакансии сегмента). Описание в silver ДЗ\,6 не попало (там решено хранить только нужные витрине колонки), поэтому \code{description} подтягивается из \code{bronze.it\_vacancies} по \code{vacancy\_id} --- отбор вакансий при этом остаётся полностью на silver. Дальше по правилам: сортировка \code{published\_at} по убыванию, при равной дате \code{vacancy\_id} по убыванию, из вакансий с одинаковым описанием остаётся первая, берутся первые 150.
+\begin{lstlisting}
+silver silver.php_vacancies: 5,382 vacancies of the PHP segment
+descriptions joined from bronze.it_vacancies by vacancy_id: 5,382
+ordered by published_at desc, vacancy_id desc; dropped 1,397 vacancies with an already seen description; unique descriptions 3,985
+wrote 150 vacancies to hw7/data/batch.jsonl
+published_at from 2024-09-14 down to 2024-09-13; vacancy_id first 107278654, last 87663797
+description length: min 251, median 1,816, max 6,402 chars
+\end{lstlisting}
+Дубли описаний --- обычное дело для сегмента: 1\,397 из 5\,382 вакансий (26\,\%) повторяют текст ранее опубликованной, это перепубликации одного работодателя под разными id.
+
+\section{Этап 2. Kafka, топики и схемы сообщений}
+
+Kafka поднята одним контейнером; автосоздание топиков выключено, оба топика созданы явно с одной партицией (порядок «от новых к старым» сохраняется) и бессрочным хранением, чтобы сообщения не удалялись после прочтения:
+\begin{lstlisting}
+$ kafka-topics.sh --create --topic vacancies --partitions 1 --replication-factor 1 --config retention.ms=-1 --config retention.bytes=-1
+Topic: vacancies  PartitionCount: 1  ReplicationFactor: 1  Configs: min.insync.replicas=1,retention.ms=-1,retention.bytes=-1
+Topic: answers    PartitionCount: 1  ReplicationFactor: 1  Configs: min.insync.replicas=1,retention.ms=-1,retention.bytes=-1
+\end{lstlisting}
+
+Схемы --- JSON Schema (draft 2020-12) в \code{hw7/schemas}; каждое сообщение проверяется по схеме при отправке и при чтении (\code{streaming/messages.py}), ключ сообщения --- \code{vacancy\_id}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Схемы сообщений}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+Поле & Тип & Описание \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{vacancies} (\code{vacancy.schema.json})} \\
+\code{vacancy\_id} & integer & номер вакансии hh.ru \\
+\code{name} & string & название \\
+\code{description} & string & текст описания \\
+\code{published\_at} & string (date) & дата публикации из silver --- своё поле, по нему видна сортировка \\
+\code{sent\_at} & string (date-time) & время отправки, ISO 8601 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{answers} (\code{answer.schema.json})} \\
+\code{vacancy\_id} & integer & номер вакансии \\
+\code{grade} & enum & junior, middle, senior, lead \\
+\code{work\_format} & enum & офис, гибрид, удалённо, не указано \\
+\code{model} & string & тег модели Ollama \\
+\code{answered\_at} & string (date-time) & время ответа, ISO 8601 \\
+\code{chunks} & integer & своё поле: на сколько частей разрезано описание \\
+\code{latency\_ms} & integer & своё поле: время модели на вакансию, для метрик \\
+\code{source\_offset} & integer & своё поле: offset вакансии в топике \code{vacancies}, для проверки «продолжил с места остановки» \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Выбор модели}
+
+Из предложенного списка я ориентировался на маленькие decision-модели, которые запускаются в Ollama на ноутбуке. Выбрана \code{qwen2.5:3b} (1{,}9 ГБ): Qwen2.5 обучалась на многоязычных данных и уверенно читает русский текст вакансий, поддерживает structured outputs Ollama, то есть ответ жёстко ограничен перечислением \code{junior|middle|senior|lead} и \code{офис|гибрид|удалённо|не указано} и не требует разбора свободного текста. 3B --- компромисс: модели на 0{,}3--1B заметно хуже держат инструкцию на русском, а 7B+ вместе с Kafka, RustFS и кластером kind из ДЗ\,5 не оставляют запаса по 16 ГБ памяти. На Apple M5 через Metal ответ на один вопрос по фрагменту --- 0{,}4--1 с, поэтому паузу \code{time.sleep} добавлять не нужно: поток и так идёт около полуминуты на десяток вакансий, лаг и остановку можно наблюдать.
+
+Модели задаются два отдельных вопроса (два запроса на каждый фрагмент): о грейде (с уверенностью 0..1; если прямого указания нет --- оценить по опыту и обязанностям) и о формате работы во фрагменте. Промпты --- \code{streaming/model.py}.
+
+\section{Эксперимент: целый текст или чанки}
+
+До запуска потока модель проверена на 20 самых длинных вакансиях батча (2\,736--6\,402 символа, \code{streaming.long\_texts}). Каждая вакансия размечена дважды: одним запросом по целому описанию и по частям до 1\,200 символов (резка по границам предложений, в каждом запросе название вакансии и номер части). Объединение по частям: формат --- «гибрид», если хоть одна часть ответила «гибрид», иначе «удалённо», если хоть одна ответила «удалённо», иначе «офис», иначе «не указано»; грейд --- голосование частей с весом, равным уверенности.
+\begin{lstlisting}
+vacancy_id chars ch  format whole format chunks chg grade whole grade chunks t whole t chunks  hh.ru schedule
+ 106662282  6402  6  гибрид      гибрид          middle      middle         2.7s     6.6s  Полный день
+  81566025  4214  4  не указано  офис        yes junior      junior         2.1s     4.5s  Полный день
+ 106631661  3701  4  не указано  удалённо    yes middle      middle         2.1s    10.3s  Удаленная работа
+ 107023738  3552  4  офис        гибрид      yes middle      middle         2.4s     4.3s  Полный день
+ 107153196  3371  3  удалённо    не указано  yes lead        lead           1.7s     3.3s  Удаленная работа
+ 107243059  3305  3  гибрид      не указано  yes senior      middle         1.7s     3.3s  Удаленная работа
+ ...
+ 106579691  3031  3  не указано  удалённо    yes senior      senior         3.6s     8.1s  Удаленная работа
+ 105819588  2765  3  гибрид      офис        yes junior      junior         1.7s     3.9s  Гибкий график
+
+work_format changed in 10 of 20; grade changed in 1 of 20
+time: whole text 43.3 s (2.16 s/vacancy), chunks 96.7 s (4.83 s/vacancy), x2.23
+vacancies with hh.ru schedule 'Удаленная работа': 7; answered 'удалённо': whole 2, chunks 3
+\end{lstlisting}
+Полная таблица --- \code{logs/02\_long\_texts.txt}, ответы по каждой части --- \code{results/long\_texts.json}.
+
+\begin{keybox}
+\textbf{Итог.} На длинных текстах нарезка меняет ответ о формате в 10 из 20 вакансий, грейд --- только в 1 из 20: грейд почти всегда в названии и в первом абзаце, а формат --- в конце, в блоке «условия». Время растёт в 2{,}2 раза (4{,}8 с вместо 2{,}2 с на вакансию). Сверка с полем \code{schedule} hh.ru, где работодатель сам отметил «Удаленная работа» (7 вакансий из 20), показывает: по целому тексту модель нашла удалёнку в 2 из 7, по частям --- в 3 из 7; на целом тексте маленькая модель «размазывает» внимание и чаще выдумывает гибрид (6 ответов против 4). Но и чанки не панацея: в двух вакансиях целый текст ответил «удалённо», а части --- «не указано», потому что фраза про формат разорвалась границей фрагмента. \textbf{Решение:} в потоке использовать нарезку по 1\,200 символов: из 150 вакансий батча медиана 1\,816 символов, то есть типичная вакансия режется на 2 части, и цена (×2 по времени) меньше выигрыша в полноте по формату, который в этом ДЗ и важен. Короткие описания (до 1\,200 символов) идут одним куском.
+\end{keybox}
+
+\section{Этап 3. Сервисы}
+
+\begin{itemize}
+\item \textbf{Отправитель} (\code{streaming/producer.py}): читает \code{data/batch.jsonl}, по одной вакансии отправляет в \code{vacancies} с ключом \code{vacancy\_id}, \code{acks=all}, идемпотентный продьюсер, \code{flush} после каждого сообщения, пауза 0{,}2 с. 150 сообщений, offsets 0..149.
+\item \textbf{Сервис модели} (\code{streaming/decision\_service.py}): потребитель в группе \code{decision-service}, \code{enable.auto.commit=false}. Порядок на каждое сообщение: модель $\to$ ответ в \code{answers} $\to$ \code{flush} $\to$ синхронный \code{commit} offset'а вакансии. Offset фиксируется только после того, как ответ уже лежит в Kafka, поэтому при падении вакансия не теряется (at-least-once); худший случай --- ответ отправлен, а коммит не успел, тогда вакансия будет обработана повторно.
+\item \textbf{Приёмник} (\code{streaming/sink.py}): потребитель в группе \code{iceberg-sink}, читает пачками до 10 сообщений или 5 с, пропускает \code{vacancy\_id}, которые уже есть в таблице (множество загружается из Iceberg при старте), дописывает пачку одним \code{append} в \code{stream.vacancy\_answers} и только потом коммитит offset. Повторный ответ из предыдущего пункта сюда не попадёт дважды --- запись идемпотентна по \code{vacancy\_id}. Колонки таблицы совпадают с полями сообщения \code{answers}.
+\item \textbf{Мониторинг} (\code{streaming/monitor.py}): раз в 10 с вызывает \code{kafka-consumer-groups.sh --describe} для обеих групп и читает число строк из метаданных Iceberg, пишет \code{logs/lag.csv}.
+\end{itemize}
+Весь прогон, включая аварийную остановку, выполняет \code{run\_pipeline.sh}: запускает приёмник, мониторинг, сервис модели и отправителя; когда сервис модели обработал 75 вакансий, делает \code{kill -9}, ждёт 120 с, запускает его снова и ждёт нулевого лага обеих групп.
+
+\section{Этап 4. Скорость и лаг}
+
+\begin{lstlisting}
+decision service throughput
+  run 1: offsets 0..74,   75 vacancies in 220 s = 20.5 vacancies/min, mean model time 2.86 s
+  run 2: offsets 75..149, 75 vacancies in 172 s = 26.2 vacancies/min, mean model time 2.28 s
+  total: 150 vacancies in 392 s of work (without the 2 min stop) = 23.0 vacancies/min
+  wall clock from first start to last answer incl. stop: 518 s = 17.4 vacancies/min
+lag samples every 10 s: 42
+  decision-service LAG (kafka-consumer-groups): max 133, mean 70.2, last 0
+  iceberg-sink LAG: max 3, mean 0.8, last 0
+  end-to-end lag (vacancies in Kafka - rows in Iceberg): max 133, mean 70.4, last 0
+\end{lstlisting}
+
+\textbf{Средняя скорость --- 23 вакансии в минуту} (2{,}6 с на вакансию, из них почти всё --- модель: 2{,}57 с в среднем, медиана 2{,}10 с, максимум 12{,}2 с на вакансии из 6 частей). Вторая половина батча быстрее (26 против 20 в минуту): в ней короче описания. Отправитель выложил все 150 вакансий за 30 с, поэтому лаг сразу вырос до 133 и дальше линейно убывал со скоростью модели --- узкое место конвейера модель, а не Kafka и не Iceberg: лаг приёмника не превышал 3 сообщений.
+
+\begin{lstlisting}
+  time                 vac_end  decision_lag  sink_lag  iceberg_rows  end_to_end
+  2026-12-08T12:54:10      150           133         1            17         133
+  2026-12-08T12:55:31      150           107         1            42         108
+  2026-12-08T12:56:49      150            82         0            68          82
+  2026-12-08T12:57:26      150            @@75@@         0            75          75    <- killed at 12:57:04
+  2026-12-08T12:58:04      150            @@75@@         0            75          75
+  2026-12-08T12:58:41      150            @@75@@         0            75          75
+  2026-12-08T12:59:18      150            73         0            77          73    <- restarted at 12:59:07
+  2026-12-08T13:00:34      150            41         3           107          43
+  2026-12-08T13:01:51      150             6         0           145           5
+\end{lstlisting}
+Колонка \code{decision\_lag} --- это LAG из \code{kafka-consumer-groups.sh}, \code{end\_to\_end} --- разница между числом вакансий в Kafka и строк в Iceberg. Обе почти совпадают: всё, что сервис модели закоммитил, через несколько секунд уже в Iceberg. Все 42 замера --- \code{logs/09\_metrics.txt}.
+
+\section{Тест на остановку}
+
+На 75-й обработанной вакансии сервис модели убит сигналом \code{SIGKILL} (без корректного закрытия потребителя), через 2 минуты запущен снова:
+\begin{lstlisting}
+2026-12-08T12:57:04+03:00 kill -9 decision service pid 39166 after processed=75
+$ kafka-consumer-groups.sh --describe --group decision-service   (right after kill)
+GROUP            TOPIC      PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG  CONSUMER-ID
+decision-service vacancies  0          75              150             75   rdkafka-3954eaa6-...
+$ kafka-consumer-groups.sh --describe --group decision-service   (after 120 s, before restart)
+decision-service vacancies  0          75              150             75   -
+2026-12-08T12:59:07+03:00 restart decision service
+
+logs/04_decision_run1.txt (last lines before kill):
+2026-12-08T12:57:02 offset=74 vacancy_id=103303024 grade=middle work_format=гибрид chunks=2 1932 ms processed=75
+logs/04_decision_run2.txt (first lines after restart):
+2026-12-08T12:59:08 assigned [('vacancies', 0)], ++committed offset [75], first message offset 75++
+2026-12-08T12:59:10 offset=75 vacancy_id=102904545 grade=middle work_format=офис chunks=2 1700 ms processed=1
+\end{lstlisting}
+Сразу после убийства в группе ещё числится старый потребитель; через 2 минуты сессия истекла (\code{CONSUMER-ID -}), но закоммиченный offset 75 Kafka хранит в топике \code{\_\_consumer\_offsets}. Новый процесс получил партицию, прочитал offset группы и начал ровно с сообщения 75, а не с начала топика (\code{auto.offset.reset=earliest} срабатывает только для группы без сохранённого offset). Последний ответ до убийства был закоммичен, поэтому повторов не возникло: в топике \code{answers} ровно 150 сообщений (LOG-END-OFFSET 150).
+
+\section{Этап 5. Целостность данных в Iceberg}
+
+\begin{lstlisting}
+$ uv run python -m streaming.verify
+Iceberg table stream.vacancy_answers: s3://hh-iceberg/warehouse/stream/vacancy_answers/metadata/00067-...metadata.json
+sent by producer: 150, rows in Iceberg: 150, distinct vacancy_id: 150
+++missing (sent but not in Iceberg): 0 []++
+++unexpected (in Iceberg but not sent): 0 []++
+++duplicates by vacancy_id: 0 {}++
+source offsets: 0..149, contiguous: True
+grade: {'middle': 108, 'senior': 22, 'junior': 14, 'lead': 6}
+work_format: {'не указано': 56, 'удалённо': 38, 'гибрид': 33, 'офис': 23}
+chunks per vacancy: {1: 23, 2: 88, 3: 35, 4: 3, 6: 1}
+exported 150 rows to hw7/results/answers.csv, columns ['vacancy_id', 'grade', 'work_format', 'model', 'answered_at', 'chunks', 'latency_ms', 'source_offset']
+\end{lstlisting}
+Пропусков и дублей нет, \code{source\_offset} идут подряд от 0 до 149 --- каждая вакансия топика обработана ровно один раз, в том числе на стыке остановки. Таблица ответов выгружена в \code{hw7/results/answers.csv} с теми же колонками, что у сообщения \code{answers}.
+
+\textbf{Разбор ошибок и наблюдения.}
+\begin{itemize}
+\item Потерь и повторов в прогоне не было. Окно для повтора существует (ответ отправлен, offset не закоммичен); его закрывает идемпотентный приёмник, поэтому таблица останется без дублей и при неудачном моменте падения.
+\item Приёмник сделал 67 коммитов Iceberg на 150 строк: пачки по 1--3 сообщения, потому что ответы приходят медленнее, чем таймаут пачки 5 с. Для потока это нормально, но таблица состоит из десятков маленьких файлов и снапшотов; в эксплуатации нужна периодическая компакция (\code{rewrite\_data\_files}) и \code{expire\_snapshots}.
+\item Модель смещена к \code{middle} (108 из 150): если грейд в тексте не назван, маленькая модель выбирает «среднее». Формат «не указано» в 56 вакансиях --- в основном короткие описания без блока условий.
+\item Первая попытка создать топики в \code{zsh} упала: команда \code{docker exec ...} лежала в одной переменной, а zsh не разбивает переменные на слова; переписано через функцию.
+\end{itemize}
+
+\section{Запуск}
+\begin{lstlisting}
+docker compose -f ../docker-compose.yml up -d      # RustFS and Iceberg warehouse from HW6
+docker compose up -d                                # Kafka
+brew install ollama && brew services start ollama && ollama pull qwen2.5:3b
+uv sync
+uv run python -m streaming.prepare
+uv run python -m streaming.long_texts
+./run_pipeline.sh
+uv run python -m streaming.metrics
+uv run python -m streaming.verify
+\end{lstlisting}
+
+\end{document}

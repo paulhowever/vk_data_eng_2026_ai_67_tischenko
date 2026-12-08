@@ -1,0 +1,78 @@
+2026-12-08T12:59:08 decision service: group decision-service, topic vacancies -> answers, model qwen2.5:3b, chunk 1200 chars
+2026-12-08T12:59:08 assigned [('vacancies', 0)], committed offset [75], first message offset 75
+2026-12-08T12:59:10 offset=75 vacancy_id=102904545 grade=middle work_format=офис chunks=2 1700 ms processed=1 rate=33.3/min
+2026-12-08T12:59:13 offset=76 vacancy_id=101648648 grade=middle work_format=удалённо chunks=2 3550 ms processed=2 rate=22.3/min
+2026-12-08T12:59:20 offset=77 vacancy_id=100100724 grade=senior work_format=офис chunks=3 6636 ms processed=3 rate=15.0/min
+2026-12-08T12:59:22 offset=78 vacancy_id=98761967 grade=middle work_format=офис chunks=2 1896 ms processed=4 rate=17.2/min
+2026-12-08T12:59:24 offset=79 vacancy_id=96727683 grade=middle work_format=не указано chunks=3 2689 ms processed=5 rate=18.0/min
+2026-12-08T12:59:27 offset=80 vacancy_id=96263120 grade=middle work_format=гибрид chunks=2 2008 ms processed=6 rate=19.3/min
+2026-12-08T12:59:27 offset=81 vacancy_id=94945145 grade=senior work_format=не указано chunks=1 889 ms processed=7 rate=21.5/min
+2026-12-08T12:59:31 offset=82 vacancy_id=81566025 grade=junior work_format=офис chunks=4 3186 ms processed=8 rate=21.1/min
+2026-12-08T12:59:33 offset=83 vacancy_id=76798636 grade=middle work_format=не указано chunks=2 2012 ms processed=9 rate=21.8/min
+2026-12-08T12:59:35 offset=84 vacancy_id=35533398 grade=middle work_format=гибрид chunks=3 2691 ms processed=10 rate=21.8/min
+2026-12-08T12:59:37 offset=85 vacancy_id=107266353 grade=middle work_format=офис chunks=2 1816 ms processed=11 rate=22.5/min
+2026-12-08T12:59:38 offset=86 vacancy_id=107265754 grade=junior work_format=гибрид chunks=1 962 ms processed=12 rate=23.8/min
+2026-12-08T12:59:40 offset=87 vacancy_id=107265173 grade=senior work_format=гибрид chunks=2 1867 ms processed=13 rate=24.3/min
+2026-12-08T12:59:41 offset=88 vacancy_id=107261522 grade=middle work_format=удалённо chunks=1 1023 ms processed=14 rate=25.3/min
+2026-12-08T12:59:42 offset=89 vacancy_id=107258629 grade=junior work_format=не указано chunks=1 1083 ms processed=15 rate=26.3/min
+2026-12-08T12:59:54 offset=90 vacancy_id=107255088 grade=middle work_format=не указано chunks=2 12194 ms processed=16 rate=20.6/min
+2026-12-08T12:59:55 offset=91 vacancy_id=107251335 grade=junior work_format=не указано chunks=1 919 ms processed=17 rate=21.5/min
+2026-12-08T12:59:58 offset=92 vacancy_id=107243059 grade=middle work_format=не указано chunks=3 2311 ms processed=18 rate=21.7/min
+2026-12-08T13:00:00 offset=93 vacancy_id=107241905 grade=middle work_format=удалённо chunks=2 1925 ms processed=19 rate=22.1/min
+2026-12-08T13:00:01 offset=94 vacancy_id=107235080 grade=middle work_format=не указано chunks=2 1936 ms processed=20 rate=22.4/min
+2026-12-08T13:00:04 offset=95 vacancy_id=107234966 grade=middle work_format=удалённо chunks=2 2130 ms processed=21 rate=22.6/min
+2026-12-08T13:00:06 offset=96 vacancy_id=107230879 grade=junior work_format=удалённо chunks=2 1913 ms processed=22 rate=22.9/min
+2026-12-08T13:00:08 offset=97 vacancy_id=107227947 grade=middle work_format=удалённо chunks=2 2100 ms processed=23 rate=23.1/min
+2026-12-08T13:00:10 offset=98 vacancy_id=107226329 grade=lead work_format=офис chunks=2 1894 ms processed=24 rate=23.3/min
+2026-12-08T13:00:11 offset=99 vacancy_id=107224860 grade=middle work_format=офис chunks=2 1920 ms processed=25 rate=23.6/min
+2026-12-08T13:00:14 offset=100 vacancy_id=107086559 grade=middle work_format=удалённо chunks=2 2051 ms processed=26 rate=23.7/min
+2026-12-08T13:00:16 offset=101 vacancy_id=107050161 grade=middle work_format=удалённо chunks=2 2353 ms processed=27 rate=23.8/min
+2026-12-08T13:00:18 offset=102 vacancy_id=107034427 grade=middle work_format=не указано chunks=3 2357 ms processed=28 rate=23.9/min
+2026-12-08T13:00:22 offset=103 vacancy_id=107023738 grade=middle work_format=гибрид chunks=4 3397 ms processed=29 rate=23.6/min
+2026-12-08T13:00:24 offset=104 vacancy_id=107016889 grade=middle work_format=офис chunks=2 2135 ms processed=30 rate=23.7/min
+2026-12-08T13:00:26 offset=105 vacancy_id=106974145 grade=middle work_format=не указано chunks=2 2028 ms processed=31 rate=23.8/min
+2026-12-08T13:00:28 offset=106 vacancy_id=106932953 grade=middle work_format=не указано chunks=2 2276 ms processed=32 rate=23.9/min
+2026-12-08T13:00:31 offset=107 vacancy_id=106793728 grade=middle work_format=не указано chunks=2 2566 ms processed=33 rate=23.9/min
+2026-12-08T13:00:32 offset=108 vacancy_id=106784223 grade=middle work_format=не указано chunks=1 946 ms processed=34 rate=24.3/min
+2026-12-08T13:00:34 offset=109 vacancy_id=106776809 grade=junior work_format=не указано chunks=2 1945 ms processed=35 rate=24.5/min
+2026-12-08T13:00:35 offset=110 vacancy_id=106762288 grade=middle work_format=не указано chunks=1 1039 ms processed=36 rate=24.9/min
+2026-12-08T13:00:37 offset=111 vacancy_id=106753055 grade=middle work_format=удалённо chunks=3 2629 ms processed=37 rate=24.8/min
+2026-12-08T13:00:40 offset=112 vacancy_id=106664557 grade=senior work_format=гибрид chunks=3 2687 ms processed=38 rate=24.7/min
+2026-12-08T13:00:42 offset=113 vacancy_id=106654310 grade=middle work_format=гибрид chunks=2 1951 ms processed=39 rate=24.8/min
+2026-12-08T13:00:44 offset=114 vacancy_id=106624690 grade=middle work_format=офис chunks=2 2405 ms processed=40 rate=24.8/min
+2026-12-08T13:00:47 offset=115 vacancy_id=106596069 grade=middle work_format=гибрид chunks=2 2228 ms processed=41 rate=24.9/min
+2026-12-08T13:00:49 offset=116 vacancy_id=106520183 grade=middle work_format=не указано chunks=3 2497 ms processed=42 rate=24.9/min
+2026-12-08T13:00:52 offset=117 vacancy_id=106492602 grade=middle work_format=не указано chunks=3 2570 ms processed=43 rate=24.8/min
+2026-12-08T13:00:54 offset=118 vacancy_id=106488412 grade=middle work_format=не указано chunks=2 1966 ms processed=44 rate=24.9/min
+2026-12-08T13:00:57 offset=119 vacancy_id=106321626 grade=senior work_format=не указано chunks=3 3221 ms processed=45 rate=24.7/min
+2026-12-08T13:00:59 offset=120 vacancy_id=106307296 grade=middle work_format=не указано chunks=2 2083 ms processed=46 rate=24.8/min
+2026-12-08T13:01:00 offset=121 vacancy_id=106303770 grade=middle work_format=удалённо chunks=1 1094 ms processed=47 rate=25.1/min
+2026-12-08T13:01:02 offset=122 vacancy_id=106301439 grade=middle work_format=офис chunks=2 1992 ms processed=48 rate=25.2/min
+2026-12-08T13:01:04 offset=123 vacancy_id=106299802 grade=middle work_format=не указано chunks=1 1218 ms processed=49 rate=25.4/min
+2026-12-08T13:01:06 offset=124 vacancy_id=106275422 grade=middle work_format=гибрид chunks=2 2258 ms processed=50 rate=25.4/min
+2026-12-08T13:01:08 offset=125 vacancy_id=106270512 grade=middle work_format=не указано chunks=2 2166 ms processed=51 rate=25.5/min
+2026-12-08T13:01:10 offset=126 vacancy_id=106121068 grade=middle work_format=офис chunks=2 2385 ms processed=52 rate=25.5/min
+2026-12-08T13:01:13 offset=127 vacancy_id=106083172 grade=senior work_format=не указано chunks=2 2376 ms processed=53 rate=25.5/min
+2026-12-08T13:01:15 offset=128 vacancy_id=106080276 grade=middle work_format=не указано chunks=2 2211 ms processed=54 rate=25.5/min
+2026-12-08T13:01:17 offset=129 vacancy_id=106054050 grade=middle work_format=не указано chunks=2 2230 ms processed=55 rate=25.5/min
+2026-12-08T13:01:20 offset=130 vacancy_id=106054022 grade=junior work_format=не указано chunks=2 2253 ms processed=56 rate=25.5/min
+2026-12-08T13:01:22 offset=131 vacancy_id=106034617 grade=middle work_format=не указано chunks=2 2003 ms processed=57 rate=25.6/min
+2026-12-08T13:01:24 offset=132 vacancy_id=105783487 grade=junior work_format=не указано chunks=3 2396 ms processed=58 rate=25.6/min
+2026-12-08T13:01:26 offset=133 vacancy_id=105459288 grade=junior work_format=не указано chunks=2 1926 ms processed=59 rate=25.6/min
+2026-12-08T13:01:28 offset=134 vacancy_id=105101734 grade=middle work_format=гибрид chunks=2 2017 ms processed=60 rate=25.7/min
+2026-12-08T13:01:31 offset=135 vacancy_id=104648309 grade=middle work_format=не указано chunks=3 2638 ms processed=61 rate=25.6/min
+2026-12-08T13:01:32 offset=136 vacancy_id=103905904 grade=middle work_format=офис chunks=1 1015 ms processed=62 rate=25.9/min
+2026-12-08T13:01:34 offset=137 vacancy_id=103902984 grade=senior work_format=не указано chunks=2 2103 ms processed=63 rate=25.9/min
+2026-12-08T13:01:37 offset=138 vacancy_id=102843472 grade=middle work_format=гибрид chunks=3 2930 ms processed=64 rate=25.8/min
+2026-12-08T13:01:39 offset=139 vacancy_id=101730090 grade=middle work_format=не указано chunks=2 2016 ms processed=65 rate=25.9/min
+2026-12-08T13:01:42 offset=140 vacancy_id=100558180 grade=middle work_format=гибрид chunks=3 2917 ms processed=66 rate=25.8/min
+2026-12-08T13:01:44 offset=141 vacancy_id=99575301 grade=lead work_format=не указано chunks=2 2007 ms processed=67 rate=25.8/min
+2026-12-08T13:01:45 offset=142 vacancy_id=98592222 grade=middle work_format=не указано chunks=2 1820 ms processed=68 rate=25.9/min
+2026-12-08T13:01:48 offset=143 vacancy_id=97696758 grade=middle work_format=гибрид chunks=3 2743 ms processed=69 rate=25.8/min
+2026-12-08T13:01:50 offset=144 vacancy_id=97647532 grade=middle work_format=не указано chunks=2 1890 ms processed=70 rate=25.9/min
+2026-12-08T13:01:52 offset=145 vacancy_id=96708035 grade=middle work_format=не указано chunks=2 2113 ms processed=71 rate=25.9/min
+2026-12-08T13:01:54 offset=146 vacancy_id=94757747 grade=senior work_format=не указано chunks=2 1923 ms processed=72 rate=26.0/min
+2026-12-08T13:01:56 offset=147 vacancy_id=94688805 grade=senior work_format=не указано chunks=2 1976 ms processed=73 rate=26.0/min
+2026-12-08T13:01:59 offset=148 vacancy_id=90948717 grade=middle work_format=удалённо chunks=3 2854 ms processed=74 rate=25.9/min
+2026-12-08T13:02:00 offset=149 vacancy_id=87663797 grade=middle work_format=не указано chunks=1 1058 ms processed=75 rate=26.1/min
+2026-12-08T13:02:22 decision service stopped after 75 vacancies

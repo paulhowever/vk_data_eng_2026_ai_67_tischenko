@@ -1,0 +1,28 @@
+model qwen2.5:3b, chunk size 1200 chars, 20 longest vacancies of the batch
+vacancy_id chars ch  format whole format chunks chg grade whole grade chunks t whole t chunks  hh.ru schedule
+ 106662282  6402  6  гибрид      гибрид          middle      middle         2.7s     6.6s  Полный день
+  81566025  4214  4  не указано  офис        yes junior      junior         2.1s     4.5s  Полный день
+ 106631661  3701  4  не указано  удалённо    yes middle      middle         2.1s    10.3s  Удаленная работа
+ 107023738  3552  4  офис        гибрид      yes middle      middle         2.4s     4.3s  Полный день
+ 107153196  3371  3  удалённо    не указано  yes lead        lead           1.7s     3.3s  Удаленная работа
+ 107243059  3305  3  гибрид      не указано  yes senior      middle         1.7s     3.3s  Удаленная работа
+ 106753055  3260  3  удалённо    удалённо        middle      middle         1.6s     3.2s  Полный день
+ 107034427  3198  3  не указано  не указано      middle      middle         1.7s     3.5s  Полный день
+ 106492602  3101  3  удалённо    не указано  yes middle      middle         1.8s     5.0s  Полный день
+ 104648309  3044  3  не указано  не указано      middle      middle         3.6s     7.9s  Полный день
+ 106579691  3031  3  не указано  удалённо    yes senior      senior         3.6s     8.1s  Удаленная работа
+ 107276814  3001  3  офис        офис            middle      middle         3.5s     5.4s  Полный день
+ 100100724  2989  3  гибрид      офис        yes senior      senior         1.6s     3.1s  Полный день
+ 106128283  2946  3  гибрид      гибрид          middle      middle         1.5s     3.1s  Полный день
+ 106664557  2923  3  гибрид      гибрид          senior      senior         1.7s     3.2s  Удаленная работа
+ 107155071  2870  3  удалённо    удалённо        middle      middle         1.6s     3.1s  Удаленная работа
+ 105783487  2794  3  офис        не указано  yes junior      junior         1.7s     3.7s  Гибкий график
+ 105819588  2765  3  гибрид      офис        yes junior      junior         1.7s     3.9s  Гибкий график
+ 106520183  2748  3  не указано  не указано      middle      middle         2.2s     8.0s  Удаленная работа
+ 106853729  2736  3  удалённо    удалённо        middle      middle         2.8s     3.1s  Полный день
+
+work_format changed in 10 of 20; grade changed in 1 of 20
+time: whole text 43.3 s (2.16 s/vacancy), chunks 96.7 s (4.83 s/vacancy), x2.23
+vacancies with hh.ru schedule 'Удаленная работа': 7; answered 'удалённо': whole 2, chunks 3
+  format_whole: {'гибрид': 6, 'не указано': 6, 'офис': 3, 'удалённо': 5}
+  format_chunks: {'гибрид': 4, 'не указано': 7, 'офис': 4, 'удалённо': 5}

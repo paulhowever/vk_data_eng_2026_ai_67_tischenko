@@ -1,0 +1,10 @@
+$ kafka-topics.sh --create --topic vacancies --partitions 1 --replication-factor 1 --config retention.ms=-1 --config retention.bytes=-1
+Created topic vacancies.
+$ kafka-topics.sh --create --topic answers --partitions 1 --replication-factor 1 --config retention.ms=-1 --config retention.bytes=-1
+Created topic answers.
+
+$ kafka-topics.sh --describe --topic vacancies / answers
+Topic: vacancies	TopicId: S-iRDNq_QLmup459--w-og	PartitionCount: 1	ReplicationFactor: 1	Configs: min.insync.replicas=1,retention.ms=-1,retention.bytes=-1
+	Topic: vacancies	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: answers	TopicId: 8yn8rsSSQxq4QGG0iBD1Ag	PartitionCount: 1	ReplicationFactor: 1	Configs: min.insync.replicas=1,retention.ms=-1,retention.bytes=-1
+	Topic: answers	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 

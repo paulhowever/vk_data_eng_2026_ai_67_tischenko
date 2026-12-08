@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "answers",
+  "title": "Model answer message (topic answers)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["vacancy_id", "grade", "work_format", "model", "answered_at"],
+  "properties": {
+    "vacancy_id": {"type": "integer", "description": "hh.ru vacancy id, also the message key"},
+    "grade": {"type": "string", "enum": ["junior", "middle", "senior", "lead"]},
+    "work_format": {"type": "string", "enum": ["офис", "гибрид", "удалённо", "не указано"]},
+    "model": {"type": "string", "description": "Ollama model tag"},
+    "answered_at": {"type": "string", "format": "date-time", "description": "time the answer was produced, ISO 8601"},
+    "chunks": {"type": "integer", "minimum": 1, "description": "number of description chunks sent to the model"},
+    "latency_ms": {"type": "integer", "minimum": 0, "description": "model time for this vacancy"},
+    "source_offset": {"type": "integer", "minimum": 0, "description": "offset of the vacancy message in topic vacancies"}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vacancies",
+  "title": "Vacancy message (topic vacancies)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["vacancy_id", "name", "description", "sent_at"],
+  "properties": {
+    "vacancy_id": {"type": "integer", "description": "hh.ru vacancy id, also the message key"},
+    "name": {"type": "string", "description": "vacancy title"},
+    "description": {"type": "string", "description": "full vacancy text"},
+    "published_at": {"type": "string", "format": "date", "description": "publication date from silver, YYYY-MM-DD"},
+    "sent_at": {"type": "string", "format": "date-time", "description": "time the producer sent the message, ISO 8601"}
+  }
+}

@@ -1,0 +1,348 @@
+[
+ {
+  "vacancy_id": 106662282,
+  "chars": 6402,
+  "chunks": 6,
+  "format_whole": "гибрид",
+  "format_chunks": "гибрид",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 2671,
+  "ms_chunks": 6615,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "не указано",
+   "не указано",
+   "гибрид",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 81566025,
+  "chars": 4214,
+  "chunks": 4,
+  "format_whole": "не указано",
+  "format_chunks": "офис",
+  "grade_whole": "junior",
+  "grade_chunks": "junior",
+  "ms_whole": 2125,
+  "ms_chunks": 4550,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "не указано",
+   "офис"
+  ]
+ },
+ {
+  "vacancy_id": 106631661,
+  "chars": 3701,
+  "chunks": 4,
+  "format_whole": "не указано",
+  "format_chunks": "удалённо",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 2063,
+  "ms_chunks": 10282,
+  "schedule": "Удаленная работа",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "удалённо",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 107023738,
+  "chars": 3552,
+  "chunks": 4,
+  "format_whole": "офис",
+  "format_chunks": "гибрид",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 2423,
+  "ms_chunks": 4326,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "гибрид",
+   "офис"
+  ]
+ },
+ {
+  "vacancy_id": 107153196,
+  "chars": 3371,
+  "chunks": 3,
+  "format_whole": "удалённо",
+  "format_chunks": "не указано",
+  "grade_whole": "lead",
+  "grade_chunks": "lead",
+  "ms_whole": 1742,
+  "ms_chunks": 3260,
+  "schedule": "Удаленная работа",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 107243059,
+  "chars": 3305,
+  "chunks": 3,
+  "format_whole": "гибрид",
+  "format_chunks": "не указано",
+  "grade_whole": "senior",
+  "grade_chunks": "middle",
+  "ms_whole": 1748,
+  "ms_chunks": 3297,
+  "schedule": "Удаленная работа",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 106753055,
+  "chars": 3260,
+  "chunks": 3,
+  "format_whole": "удалённо",
+  "format_chunks": "удалённо",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 1573,
+  "ms_chunks": 3153,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "удалённо",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 107034427,
+  "chars": 3198,
+  "chunks": 3,
+  "format_whole": "не указано",
+  "format_chunks": "не указано",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 1700,
+  "ms_chunks": 3468,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 106492602,
+  "chars": 3101,
+  "chunks": 3,
+  "format_whole": "удалённо",
+  "format_chunks": "не указано",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 1806,
+  "ms_chunks": 5045,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 104648309,
+  "chars": 3044,
+  "chunks": 3,
+  "format_whole": "не указано",
+  "format_chunks": "не указано",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 3585,
+  "ms_chunks": 7917,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 106579691,
+  "chars": 3031,
+  "chunks": 3,
+  "format_whole": "не указано",
+  "format_chunks": "удалённо",
+  "grade_whole": "senior",
+  "grade_chunks": "senior",
+  "ms_whole": 3552,
+  "ms_chunks": 8083,
+  "schedule": "Удаленная работа",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "удалённо"
+  ]
+ },
+ {
+  "vacancy_id": 107276814,
+  "chars": 3001,
+  "chunks": 3,
+  "format_whole": "офис",
+  "format_chunks": "офис",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 3462,
+  "ms_chunks": 5368,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "офис",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 100100724,
+  "chars": 2989,
+  "chunks": 3,
+  "format_whole": "гибрид",
+  "format_chunks": "офис",
+  "grade_whole": "senior",
+  "grade_chunks": "senior",
+  "ms_whole": 1586,
+  "ms_chunks": 3120,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "офис",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 106128283,
+  "chars": 2946,
+  "chunks": 3,
+  "format_whole": "гибрид",
+  "format_chunks": "гибрид",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 1530,
+  "ms_chunks": 3141,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "гибрид"
+  ]
+ },
+ {
+  "vacancy_id": 106664557,
+  "chars": 2923,
+  "chunks": 3,
+  "format_whole": "гибрид",
+  "format_chunks": "гибрид",
+  "grade_whole": "senior",
+  "grade_chunks": "senior",
+  "ms_whole": 1707,
+  "ms_chunks": 3160,
+  "schedule": "Удаленная работа",
+  "format_per_chunk": [
+   "не указано",
+   "гибрид",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 107155071,
+  "chars": 2870,
+  "chunks": 3,
+  "format_whole": "удалённо",
+  "format_chunks": "удалённо",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 1556,
+  "ms_chunks": 3071,
+  "schedule": "Удаленная работа",
+  "format_per_chunk": [
+   "не указано",
+   "удалённо",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 105783487,
+  "chars": 2794,
+  "chunks": 3,
+  "format_whole": "офис",
+  "format_chunks": "не указано",
+  "grade_whole": "junior",
+  "grade_chunks": "junior",
+  "ms_whole": 1683,
+  "ms_chunks": 3738,
+  "schedule": "Гибкий график",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 105819588,
+  "chars": 2765,
+  "chunks": 3,
+  "format_whole": "гибрид",
+  "format_chunks": "офис",
+  "grade_whole": "junior",
+  "grade_chunks": "junior",
+  "ms_whole": 1702,
+  "ms_chunks": 3924,
+  "schedule": "Гибкий график",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "офис"
+  ]
+ },
+ {
+  "vacancy_id": 106520183,
+  "chars": 2748,
+  "chunks": 3,
+  "format_whole": "не указано",
+  "format_chunks": "не указано",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 2239,
+  "ms_chunks": 8012,
+  "schedule": "Удаленная работа",
+  "format_per_chunk": [
+   "не указано",
+   "не указано",
+   "не указано"
+  ]
+ },
+ {
+  "vacancy_id": 106853729,
+  "chars": 2736,
+  "chunks": 3,
+  "format_whole": "удалённо",
+  "format_chunks": "удалённо",
+  "grade_whole": "middle",
+  "grade_chunks": "middle",
+  "ms_whole": 2807,
+  "ms_chunks": 3147,
+  "schedule": "Полный день",
+  "format_per_chunk": [
+   "не указано",
+   "удалённо",
+   "не указано"
+  ]
+ }
+]

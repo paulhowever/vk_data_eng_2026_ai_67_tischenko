@@ -1,0 +1,82 @@
+Iceberg table stream.vacancy_answers: s3://hh-iceberg/warehouse/stream/vacancy_answers/metadata/00067-68a8a1a2-3704-4a1a-be0d-00a9f2e188c7.metadata.json
+sent by producer: 150, rows in Iceberg: 150, distinct vacancy_id: 150
+missing (sent but not in Iceberg): 0 []
+unexpected (in Iceberg but not sent): 0 []
+duplicates by vacancy_id: 0 {}
+source offsets: 0..149, contiguous: True
+grade: {'middle': 108, 'senior': 22, 'junior': 14, 'lead': 6}
+work_format: {'не указано': 56, 'удалённо': 38, 'гибрид': 33, 'офис': 23}
+model: {'qwen2.5:3b': 150}
+chunks per vacancy: {1: 23, 2: 88, 3: 35, 4: 3, 6: 1}
+model latency per vacancy: mean 2.57 s, median 2.10 s, max 12.19 s
+
+snapshots of the answers table (one per sink micro-batch):
+  2026-12-08 09:53:33.897000  3583424226215157777  added-records 2  total-records 2
+  2026-12-08 09:53:39.141000  3189253247892354089  added-records 4  total-records 6
+  2026-12-08 09:53:44.412000  4938729869971018273  added-records 3  total-records 9
+  2026-12-08 09:53:49.869000  7241761837034712000  added-records 3  total-records 12
+  2026-12-08 09:53:55.574000  3909433271462073396  added-records 2  total-records 14
+  2026-12-08 09:54:01.224000  6379903997966666322  added-records 2  total-records 16
+  2026-12-08 09:54:06.944000  9092988821015262773  added-records 1  total-records 17
+  2026-12-08 09:54:12.509000  6227497407203284970  added-records 1  total-records 18
+  2026-12-08 09:54:18.293000  7398871289612565626  added-records 1  total-records 19
+  2026-12-08 09:54:24.462000  1101845760826615366  added-records 1  total-records 20
+  2026-12-08 09:54:35.081000  1153831168035424016  added-records 1  total-records 21
+  2026-12-08 09:54:40.432000  3270920682275860838  added-records 3  total-records 24
+  2026-12-08 09:54:45.693000  2700758049590332861  added-records 1  total-records 25
+  2026-12-08 09:54:50.958000  7795043167460415018  added-records 2  total-records 27
+  2026-12-08 09:54:56.218000  7328695104679326772  added-records 3  total-records 30
+  2026-12-08 09:55:01.642000  3621556947670497734  added-records 3  total-records 33
+  2026-12-08 09:55:07.166000  3248712301622813269  added-records 1  total-records 34
+  2026-12-08 09:55:12.625000  1986806804579234727  added-records 1  total-records 35
+  2026-12-08 09:55:18.006000  2208170710904893723  added-records 2  total-records 37
+  2026-12-08 09:55:23.293000  2622302694065750972  added-records 3  total-records 40
+  2026-12-08 09:55:28.543000  569684138973811753  added-records 2  total-records 42
+  2026-12-08 09:55:33.786000  2872947481684348457  added-records 3  total-records 45
+  2026-12-08 09:55:39.145000  8278905689271354791  added-records 2  total-records 47
+  2026-12-08 09:55:44.641000  199324288213012273  added-records 2  total-records 49
+  2026-12-08 09:55:50.029000  2936775951517588178  added-records 1  total-records 50
+  2026-12-08 09:56:00.439000  7513199452889285168  added-records 1  total-records 51
+  2026-12-08 09:56:05.779000  3097137232331243372  added-records 1  total-records 52
+  2026-12-08 09:56:16.096000  7502159630018139260  added-records 2  total-records 54
+  2026-12-08 09:56:21.371000  7093198551970886232  added-records 2  total-records 56
+  2026-12-08 09:56:26.659000  2370770045481609208  added-records 4  total-records 60
+  2026-12-08 09:56:31.928000  1050996750273955101  added-records 3  total-records 63
+  2026-12-08 09:56:37.316000  756545657087061960  added-records 2  total-records 65
+  2026-12-08 09:56:42.752000  5659255182139328807  added-records 2  total-records 67
+  2026-12-08 09:56:48.115000  5058656323113230733  added-records 1  total-records 68
+  2026-12-08 09:56:53.426000  4061333408085787014  added-records 1  total-records 69
+  2026-12-08 09:56:58.684000  1558982841665754314  added-records 3  total-records 72
+  2026-12-08 09:57:03.935000  6528071614228244263  added-records 3  total-records 75
+  2026-12-08 09:59:14.498000  4562452031841647024  added-records 2  total-records 77
+  2026-12-08 09:59:24.809000  7169382066792696402  added-records 2  total-records 79
+  2026-12-08 09:59:30.078000  1260161994465082055  added-records 3  total-records 82
+  2026-12-08 09:59:35.345000  1037177548945962390  added-records 2  total-records 84
+  2026-12-08 09:59:40.618000  5828387045873389652  added-records 3  total-records 87
+  2026-12-08 09:59:50.996000  3749819160025228241  added-records 3  total-records 90
+  2026-12-08 09:59:58.537000  7834824661619905414  added-records 3  total-records 93
+  2026-12-08 10:00:03.803000  6274551406490628136  added-records 2  total-records 95
+  2026-12-08 10:00:09.039000  9108980966701206897  added-records 3  total-records 98
+  2026-12-08 10:00:14.318000  2341288529183936818  added-records 3  total-records 101
+  2026-12-08 10:00:19.669000  7052546675215842346  added-records 2  total-records 103
+  2026-12-08 10:00:24.977000  478345250800072960  added-records 2  total-records 105
+  2026-12-08 10:00:30.641000  1024884934998398287  added-records 2  total-records 107
+  2026-12-08 10:00:36.043000  783389138209470160  added-records 4  total-records 111
+  2026-12-08 10:00:41.382000  8700578720233343298  added-records 2  total-records 113
+  2026-12-08 10:00:46.771000  6722105160558455166  added-records 2  total-records 115
+  2026-12-08 10:00:52.122000  819650156052531007  added-records 2  total-records 117
+  2026-12-08 10:00:57.633000  3947727986550128382  added-records 2  total-records 119
+  2026-12-08 10:01:03.189000  81523560649467085  added-records 4  total-records 123
+  2026-12-08 10:01:08.627000  7056129968988841535  added-records 2  total-records 125
+  2026-12-08 10:01:14.047000  1744860507207750450  added-records 3  total-records 128
+  2026-12-08 10:01:19.431000  5546690361069909666  added-records 2  total-records 130
+  2026-12-08 10:01:24.780000  1669878376315385800  added-records 3  total-records 133
+  2026-12-08 10:01:30.138000  4762132707630941395  added-records 2  total-records 135
+  2026-12-08 10:01:35.493000  2016182301228329458  added-records 3  total-records 138
+  2026-12-08 10:01:40.807000  7895537135736094248  added-records 2  total-records 140
+  2026-12-08 10:01:46.110000  3315540239271459898  added-records 2  total-records 142
+  2026-12-08 10:01:51.408000  3730022748608634075  added-records 3  total-records 145
+  2026-12-08 10:01:56.696000  8919787151570063281  added-records 2  total-records 147
+  2026-12-08 10:02:01.999000  6838383751053872883  added-records 3  total-records 150
+
+exported 150 rows to hw7/results/answers.csv, columns ['vacancy_id', 'grade', 'work_format', 'model', 'answered_at', 'chunks', 'latency_ms', 'source_offset']
