@@ -1,0 +1,12 @@
+[project]
+name = "hw6"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=3.0.6",
+    "pyiceberg[pyarrow,s3fs,sql-sqlite,pyiceberg-core]>=0.12.0",
+    "pyspark==4.0.1",
+]
+
+[tool.uv]
+package = false

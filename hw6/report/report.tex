@@ -1,0 +1,372 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[russian]{babel}
+\setmainfont{cmunrm.otf}[BoldFont=cmunbx.otf,ItalicFont=cmunti.otf,BoldItalicFont=cmunbi.otf]
+\setsansfont{cmunss.otf}[BoldFont=cmunsx.otf,ItalicFont=cmunsi.otf,BoldItalicFont=cmunso.otf]
+\setmonofont{cmuntt.otf}[BoldFont=cmuntb.otf,ItalicFont=cmunit.otf,BoldItalicFont=cmuntx.otf]
+
+\usepackage[left=20mm,right=15mm,top=18mm,bottom=20mm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage[labelsep=period,font=small,skip=3pt]{caption}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfauthor={Тищенко П. В.},pdftitle={Lakehouse на Apache Iceberg и PySpark: стеки навыков PHP-разработчиков}]{hyperref}
+
+\definecolor{accent}{HTML}{2F5D9C}
+\definecolor{ok}{HTML}{1E7A45}
+\definecolor{bad}{HTML}{B3261E}
+\definecolor{codebg}{HTML}{F4F5F8}
+\definecolor{cmt}{HTML}{6B7280}
+
+\setlength{\parindent}{1cm}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=1pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\intextsep}{6pt}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  columns=fixed,
+  basewidth=0.525em,
+  keepspaces=true,
+  breaklines=true,
+  backgroundcolor=\color{codebg},
+  frame=leftline,
+  rulecolor=\color{accent},
+  framerule=1.5pt,
+  xleftmargin=6pt,
+  framexleftmargin=4pt,
+  aboveskip=4pt,
+  belowskip=6pt,
+  showstringspaces=false,
+  extendedchars=true,
+  moredelim=[is][\color{bad}\bfseries]{@@}{@@},
+  moredelim=[is][\color{ok}\bfseries]{++}{++},
+  moredelim=[is][\color{cmt}]{~~}{~~}
+}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newtcolorbox{keybox}{enhanced,breakable,colback=accent!6,colframe=accent,boxrule=0.6pt,arc=0pt,left=5pt,right=5pt,top=3pt,bottom=3pt,before upper={\setlength{\parindent}{0pt}}}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{15mm}
+  {\large Домашнее задание №\,6\par}
+  {\large «Пакетная обработка больших данных»\par}
+  \vspace{40mm}
+  {\LARGE\bfseries Lakehouse на Apache Iceberg и PySpark\\[4pt] в объектном хранилище RustFS\par}
+  \vspace{8mm}
+  {\normalsize Медианные зарплаты стеков навыков: bronze $\to$ silver $\to$ gold, снапшоты и теги\\ Вариант 5: «Программист, разработчик на PHP»\par}
+  \vfill
+  \begin{flushright}
+    \begin{tabular}{@{}l@{}}
+      Выполнил: \textbf{Тищенко Павел Валерьевич}\\
+      Группа ИИИ-3-ИнжДан-1-1 (J3310), №\,16\\
+      Репозиторий: \url{https://github.com/paulhowever/vk_data_eng_2026_ai_67_tischenko}, каталог \code{hw6/}
+    \end{tabular}
+  \end{flushright}
+  \vspace{25mm}
+  {2026\par}
+\end{titlepage}
+
+\section{Стенд и устройство решения}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Стенд}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Машина & Apple M5, 10 ядер, 16 ГБ RAM, macOS; Java 17; Python 3.13, uv \\
+Вычисления & PySpark 4.0.1, \code{local[*]}, driver 6 ГБ \\
+Таблицы & PyIceberg 0.12 (pyarrow FileIO), каталог --- SQLite-файл \code{hw6/catalog/catalog.db} \\
+Хранилище & RustFS из ДЗ\,3 (\code{localhost:19000}), бакет \code{hh-iceberg}, warehouse \code{s3://hh-iceberg/warehouse} \\
+Исходник & локальный \code{\textasciitilde/Downloads/it\_vacancies\_2024.csv}, 847\,619\,384 Б, 229\,388 вакансий \\
+Вариант & \code{role = 'Программист, разработчик'} и \code{lower(name)} содержит \code{php} (как в ДЗ\,3) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Каждый этап --- отдельный модуль пакета \code{hw6/lakehouse}, запуск \code{uv run python -m lakehouse.<этап>} из каталога \code{hw6}; полные выводы всех запусков лежат в \code{hw6/report/logs/01..07*.txt}. Обмен между PyIceberg и Spark идёт через Arrow: \code{table.scan(...).to\_arrow()} $\to$ \code{spark.createDataFrame(arrow)} при чтении и \code{df.toArrow()} $\to$ \code{table.append/overwrite} при записи. Все преобразования данных (отбор варианта, типы, навыки, зарплата, проверки, стеки и медианы) выполняются в Spark; PyIceberg только читает и коммитит таблицы.
+
+\begin{lstlisting}
+bronze.it_vacancies  -- all 229,388 rows, 23 string columns   (lakehouse.bronze)
+silver.php_vacancies -- 5,382 PHP vacancies, typed, partitioned by month(published_at)   (lakehouse.silver)
+gold.skill_stacks    -- 144,342 stacks of 1/2/3 skills: vacancies, salary_vacancies, median_salary   (lakehouse.gold)
+\end{lstlisting}
+
+\section{Bronze: сырые данные}
+
+CSV читается \code{pyarrow.csv} с явным типом \code{string} для каждой из 23 колонок (\code{newlines\_in\_values}: в описаниях есть переводы строк), пустые значения остаются пустыми строками, чтобы bronze был байт-в-байт копией источника без интерпретации. Таблица создаётся в каталоге и заполняется одним \code{append}: Iceberg пишет Parquet в S3.
+\begin{lstlisting}
+read /Users/paveltischenko/Downloads/it_vacancies_2024.csv: 229,388 rows, 23 columns, 823 MiB in Arrow, 0.4 s
+column types: ['string']
+snapshot_id 1766657093536508697, operation append
+  added-records: 229388   added-data-files: 2   added-files-size: 208050151
+  PARQUET   143,842 rows    122.5 MiB  s3://hh-iceberg/warehouse/bronze/it_vacancies/data/00000-0-...parquet
+  PARQUET    85,546 rows     76.0 MiB  s3://hh-iceberg/warehouse/bronze/it_vacancies/data/00000-1-...parquet
+\end{lstlisting}
+CSV 808 МиБ превратился в 198 МиБ Parquet (zstd) --- в 4 раза меньше при тех же строках.
+
+\section{Silver: очищенные данные варианта}
+
+\code{lakehouse.silver} читает bronze без колонки \code{description} (она не нужна дальше и составляет большую часть объёма) и в Spark делает:
+\begin{enumerate}
+\item \textbf{отбор варианта}: \code{role == 'Программист, разработчик' AND lower(name).contains('php')} $\to$ 5\,382 строки;
+\item \textbf{типы}: id, ИНН, ОГРН $\to$ \code{long}, даты $\to$ \code{date} (\code{try\_to\_timestamp(..., 'yyyy-MM-dd')}), вилка $\to$ \code{double}, \code{gross} $\to$ \code{boolean}, пустые строки $\to$ \code{null}; используется \code{try\_cast}, поэтому мусор даёт \code{null}, который ловит проверка обязательных полей, а не падение джоба в ANSI-режиме Spark\,4;
+\item \textbf{навыки}: \code{split(';')} $\to$ \code{transform}(trim по Unicode-пробелам, \code{lower}) $\to$ \code{filter}(непустые) $\to$ \code{array\_distinct} $\to$ \code{array\_sort}; исходная строка сохранена в \code{key\_skills\_raw};
+\item \textbf{зарплата на руки}: только RUR, середина вилки или известная граница, при \code{gross = true} умножение на 0{,}87 --- те же правила, что в ДЗ\,3;
+\item \textbf{проверки качества} (раздел~\ref{sec:dq}) и запись в \code{silver.php\_vacancies} с партиционированием \code{month(published\_at)}.
+\end{enumerate}
+
+\begin{lstlisting}
+|vacancies|with_skills|with_salary|salary_and_skills|median_net|first_published|last_published|
+|5382     |4380       |3055       |2569             |140000.0  |2023-12-19     |2024-09-14    |
+
+=== silver.php_vacancies partition spec ===
+  1000: published_month: month(5)
+  published_month=2023-12  records   371      published_month=2024-05  records   407
+  published_month=2024-01  records   333      published_month=2024-06  records   345
+  published_month=2024-02  records   689      published_month=2024-07  records   526
+  published_month=2024-03  records   830      published_month=2024-08  records   897
+  published_month=2024-04  records   263      published_month=2024-09  records   721
+  total records 5,382
+\end{lstlisting}
+Все четыре числа совпали с контрольными числами ДЗ\,3 (5\,382 / 4\,380 / 3\,055 / 2\,569, медиана 140\,000). Данные лежат по каталогам \code{data/published\_month=YYYY-MM/}, по одному Parquet-файлу на месяц.
+
+\subsection{Проверки качества данных}\label{sec:dq}
+
+Логика каждой проверки (что проверяет, какую аномалию ловит и почему выбрано такое действие) описана комментарием над её кодом в \code{lakehouse/silver.py}, функция \code{run\_checks}; в лог запуска печатаются имя проверки, число нарушений и действие.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Проверки слоя silver}
+\begin{tabularx}{\linewidth}{@{}l r l L@{}}
+\toprule
+Проверка & Нарушений & Действие & Что ловит и зачем \\
+\midrule
+\code{required\_fields} & 0 & удалить строку & id, дата публикации, название и роль не \code{null}: без них нет дедупликации, партиции и доказательства варианта; ловит битые строки CSV и неудачные \code{try\_cast} \\
+\code{unique\_vacancy\_id} & 0 & оставить свежий снимок & вакансия учитывается один раз, иначе её зарплата получает двойной вес в медиане, а счётчики стеков завышаются \\
+\code{published\_not\_in\_future} & 0 & удалить строку & \code{published\_at} не позже даты выгрузки (макс. \code{snapshot\_date} в bronze = 2024-09-15) и сегодняшнего дня; ловит перепутанный день/месяц и партиции из будущего \\
+\code{salary\_from\_le\_salary\_to} & 0 & \code{salary\_net = null} & нижняя граница вилки не больше верхней; середина перепутанной вилки бессмысленна \\
+\code{salary\_currency\_rur} & 141 & \code{salary\_net = null} & вилка в USD/EUR/KZT или без валюты не может попасть в медиану в рублях \\
+\code{salary\_net\_in\_range} & 8 & \code{salary\_net = null} & зарплата на руки в 20\,000..1\,000\,000 руб. (границы ДЗ\,3); ловит почасовые/годовые ставки, лишний ноль, заглушки \\
+\code{skills\_normalized} & 0 & остановить джоб & массив навыков Spark совпадает с эталонной Python-нормализацией ДЗ\,3 для каждой из 5\,382 строк; ловит расхождения \code{trim}/\code{lower}/сортировки Spark и Python \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Первая версия проверки дат сравнивала \code{published\_at} со \code{snapshot\_date} своей же строки и выкинула 565 вакансий варианта. Разбор показал, что это не аномалия: у 22\,644 строк bronze дата публикации позже снимка, потому что hh.ru обновляет \code{published\_at} при переподнятии вакансии. Проверка переписана на сравнение с датой выгрузки датасета, нарушений 0. Окно 20\,000..1\,000\,000 уже рекомендованного в задании 10\,000..2\,000\,000 и взято из ДЗ\,3, чтобы сверка в разделе~\ref{sec:hw3} была честной.
+
+\section{Gold: витрина стеков навыков}
+
+\code{lakehouse.gold} берёт из silver \code{vacancy\_id, employer\_id, salary\_net, skills}, разворачивает навыки (\code{explode}) и строит сочетания самосоединением по \code{vacancy\_id} с условием \code{skill1 < skill2 < skill3} (сравнение строк в Spark побайтовое по UTF-8, то есть по кодовым точкам, как \code{sorted()} в ДЗ\,3). Для каждого стека:
+\begin{itemize}
+\item \code{vacancies} --- число вакансий со стеком (все вакансии варианта, как счётчики MapReduce в ДЗ\,3);
+\item \code{salary\_vacancies}, \code{salary\_employers} --- сколько из них с зарплатой и у скольких работодателей;
+\item \code{median\_salary} --- точная медиана \code{percentile(salary\_net, 0.5)} с линейной интерполяцией (как \code{median} в DuckDB), выводится только при \code{salary\_vacancies >= min\_salary\_vacancies}, иначе \code{null};
+\item \code{min\_salary\_vacancies} --- порог, по которому собрана версия (30 или 10).
+\end{itemize}
+\begin{lstlisting}
+$ uv run python -m lakehouse.gold --min-n 30 --tag hw3
+|  k|stacks|sum_vacancies|with_median|
+|  1|   955|        31835|         78|
+|  2| 15921|       135362|        477|
+|  3|127466|       472071|       1051|
+snapshot_id 1927302058379312942, operation append, total-records 144342, refs ['hw3', 'main']
+\end{lstlisting}
+Сумма \code{vacancies} по каждому $k$ --- это $\sum_v \binom{n_v}{k}$, и она совпала с контрольными числами ДЗ\,3 (31\,835 / 135\,362 / 472\,071).
+
+\section{Сверка с ДЗ\,3 и тег hw3}\label{sec:hw3}
+
+Версия витрины с порогом 30 получила тег \code{hw3} (\code{manage\_snapshots().create\_tag}). \code{lakehouse.compare\_hw3} читает витрину \emph{по тегу} и сравнивает её в Spark с CSV ДЗ\,3: счётчики MapReduce \code{results/mapreduce/k\{1,2,3\}.csv} и медианы \code{results/salary/\{singles,pairs,triples\}.csv}. Сравниваются не только топ-10, а все стеки:
+\begin{lstlisting}
+all stacks: vacancies per stack vs ДЗ3 MapReduce
+  k=1: gold     955 keys, ДЗ3     955 keys; only in gold 0, only in ДЗ3 0, ++different counts 0++
+  k=2: gold  15,921 keys, ДЗ3  15,921 keys; only in gold 0, only in ДЗ3 0, ++different counts 0++
+  k=3: gold 127,466 keys, ДЗ3 127,466 keys; only in gold 0, only in ДЗ3 0, ++different counts 0++
+all stacks: median salary vs ДЗ3
+  k=1: medians in gold    78, in ДЗ3 with n >= 30    78, compared    78, ++different 0++
+  k=2: medians in gold   @@477@@, in ДЗ3 with n >= 30   @@469@@, compared   469, ++different 0++
+  k=3: medians in gold @@1,051@@, in ДЗ3 with n >= 30 @@1,021@@, compared 1,021, ++different 0++
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Топ-10 по числу вакансий (gold@hw3; во всех строках \code{vacancies} = счётчику ДЗ\,3 и медиана = медиане ДЗ\,3)}
+\begin{tabular}{@{}r l r r l r r@{}}
+\toprule
+\# & навык & вакансий & медиана & пара & вакансий & медиана \\
+\midrule
+1 & php & 4\,033 & 140\,000 & mysql + php & 2\,096 & 140\,000 \\
+2 & mysql & 2\,263 & 140\,000 & git + php & 1\,686 & 140\,000 \\
+3 & git & 1\,809 & 140\,000 & laravel + php & 1\,342 & 139\,200 \\
+4 & laravel & 1\,441 & 139\,200 & git + mysql & 1\,116 & 135\,000 \\
+5 & javascript & 1\,202 & 120\,000 & javascript + php & 1\,103 & 117\,450 \\
+6 & postgresql & 1\,030 & 170\,000 & php + postgresql & 975 & 170\,000 \\
+7 & docker & 964 & 175\,000 & docker + php & 907 & 175\,000 \\
+8 & symfony & 919 & 180\,000 & php + symfony & 872 & 180\,000 \\
+9 & html & 908 & 100\,000 & html + php & 839 & 100\,000 \\
+10 & sql & 861 & 130\,000 & php + sql & 800 & 130\,500 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Топ-10 троек по числу вакансий (gold@hw3 = ДЗ\,3)}
+\begin{tabular}{@{}r l r r r@{}}
+\toprule
+\# & тройка & вакансий & с зарплатой & медиана \\
+\midrule
+1 & git + mysql + php & 1\,030 & 673 & 135\,000 \\
+2 & javascript + mysql + php & 719 & 528 & 120\,000 \\
+3 & laravel + mysql + php & 696 & 443 & 130\,500 \\
+4 & git + laravel + php & 641 & 407 & 135\,000 \\
+5 & html + mysql + php & 546 & 413 & 104\,400 \\
+6 & git + javascript + php & 535 & 383 & 126\,150 \\
+7 & html + javascript + php & 528 & 393 & 100\,000 \\
+8 & css + html + php & 495 & 349 & 95\,700 \\
+9 & git + php + ооп & 481 & 294 & 125\,000 \\
+10 & docker + mysql + php & 463 & 306 & 175\,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Топ-10 по медианной зарплате (среди стеков с зарплатой в $\ge 30$ вакансиях) по одиночным навыкам и парам совпал с ДЗ\,3 полностью (highload 250\,000, golang 232\,500, rabbitmq 215\,000; php7 + rabbitmq 300\,000, rabbitmq + sql 262\,500 и т.\,д.). В тройках 5 из 10 позиций в ДЗ\,3 отсутствуют:
+\begin{lstlisting}
+|mysql   |php7      |rabbitmq  |42 |6 |325000.0|NULL    |нет в ДЗ3: работодателей < 10|
+|rabbitmq|symfony   |yii2      |39 |4 |304500.0|NULL    |нет в ДЗ3: работодателей < 10|
+|php     |php7      |rabbitmq  |47 |10|300000.0|300000.0|                             |
+|docker  |php7      |rabbitmq  |42 |8 |300000.0|NULL    |нет в ДЗ3: работодателей < 10|
+|php7    |postgresql|rabbitmq  |38 |5 |300000.0|NULL    |нет в ДЗ3: работодателей < 10|
+|docker  |rabbitmq  |solid     |30 |8 |292250.0|NULL    |нет в ДЗ3: работодателей < 10|
+\end{lstlisting}
+
+\begin{keybox}
+\textbf{Причина расхождения.} Счётчики и медианы совпали во всех 144\,342 стеках: ни одной разной цифры. Разница только в \emph{наборе} стеков с медианой: 477 пар и 1\,051 тройка в gold против 469 и 1\,021 в ДЗ\,3. В ДЗ\,3 кроме порога $n \ge 30$ был второй фильтр --- стек должны публиковать хотя бы 10 разных работодателей (защита от перепубликаций одного работодателя). В ДЗ\,6 правило задано только порогом по числу вакансий, поэтому 8 пар и 30 троек с $n \ge 30$, но менее чем 10 работодателями (например, mysql + php7 + rabbitmq: 42 вакансии от 6 компаний), попали в витрину. Колонка \code{salary\_employers} в gold позволяет воспроизвести фильтр ДЗ\,3 одним условием. Медиана считается одинаково: точная, с интерполяцией (\code{percentile} в Spark, \code{median} в DuckDB); приближённая \code{percentile\_approx} дала бы расхождения на чётных $n$.
+\end{keybox}
+
+\section{Новое правило медианы, снапшоты и сравнение версий}
+
+Порог снижен с 30 до 10 вакансий с зарплатой; витрина пересчитана и перезаписана (\code{table.overwrite}), новая версия помечена тегом \code{min10}:
+\begin{lstlisting}
+$ uv run python -m lakehouse.gold --min-n 10 --tag min10
+|  k|stacks|sum_vacancies|with_median|
+|  1|   955|        31835|        153|
+|  2| 15921|       135362|       1464|
+|  3|127466|       472071|       5151|
+snapshot_id 3837841111052775123, operation append, total-records 144342, refs ['hw3', 'main', 'min10']
+\end{lstlisting}
+
+История снапшотов из метаданных таблицы (\code{lakehouse.snapshots}: \code{inspect.snapshots()}, \code{history()}, \code{refs()}):
+\begin{lstlisting}
+=== gold.skill_stacks snapshots (metadata: inspect.snapshots) ===
+  2026-12-08 09:27:55  snapshot_id 1927302058379312942  parent None                 append  added 144342  deleted      0  total 144342
+  2026-12-08 09:29:33  snapshot_id 6359716541536471433  parent 1927302058379312942  delete  added      0  deleted 144342  total      0
+  2026-12-08 09:29:34  snapshot_id 3837841111052775123  parent 6359716541536471433  append  added 144342  deleted      0  total 144342
+=== gold.skill_stacks refs (branches and tags) ===
+  hw3    tag    snapshot_id 1927302058379312942
+  main   branch snapshot_id 3837841111052775123
+  min10  tag    snapshot_id 3837841111052775123
+=== gold.skill_stacks metadata file ===
+  s3://hh-iceberg/warehouse/gold/skill_stacks/metadata/00004-868d29f4-...metadata.json
+\end{lstlisting}
+\code{overwrite} в PyIceberg коммитит два снапшота: \code{delete} старых файлов и \code{append} новых. Файлы версии \code{hw3} физически остаются в S3, потому что на них ссылается тег.
+
+Прежняя версия прочитана по имени (\code{table.snapshot\_by\_name('hw3')} $\to$ \code{scan(snapshot\_id=...)}) и сравнена с текущей полным соединением по ключу стека:
+\begin{lstlisting}
+read version by tag 'hw3': snapshot_id 1927302058379312942   rows 144,342, min_salary_vacancies [30]
+read current version:      snapshot_id 3837841111052775123   rows 144,342, min_salary_vacancies [10]
+|  k|stacks|median_hw3|median_new|appeared|disappeared|changed|n_changed|
+|  1|   955|        78|       153|      75|          0|      0|        0|
+|  2| 15921|       477|      1464|     987|          0|      0|        0|
+|  3|127466|      1051|      5151|    4100|          0|      0|        0|
+\end{lstlisting}
+Снижение порога только добавляет медианы (75 навыков, 987 пар, 4\,100 троек), ни одна старая медиана не изменилась и не пропала --- правило касается видимости, а не расчёта.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Топ-10 навыков по медиане: версия hw3 (порог 30) и текущая (порог 10)}
+\begin{tabular}{@{}r l r r l r r r@{}}
+\toprule
+\# & hw3 & $n$ & медиана & min10 & $n$ & работод. & медиана \\
+\midrule
+1 & highload & 33 & 250\,000 & highload & 33 & 14 & 250\,000 \\
+2 & golang & 38 & 232\,500 & ddd & 26 & 15 & 250\,000 \\
+3 & rabbitmq & 289 & 215\,000 & go & 23 & 13 & 250\,000 \\
+4 & solid & 95 & 200\,000 & коммуникабельность & 17 & 2 & 250\,000 \\
+5 & mongodb & 81 & 200\,000 & лидерские качества & 15 & 1 & 250\,000 \\
+6 & clickhouse & 57 & 200\,000 & git-flow & 11 & 3 & 250\,000 \\
+7 & ci/cd & 47 & 200\,000 & postman & 11 & 4 & 250\,000 \\
+8 & kafka & 32 & 200\,000 & restapi & 10 & 3 & 250\,000 \\
+9 & symfony & 417 & 180\,000 & golang & 38 & 22 & 232\,500 \\
+10 & redis & 313 & 180\,000 & unit testing & 21 & 12 & 230\,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+С порогом 10 в топ выходят стеки, за которыми стоят один-три работодателя: «лидерские качества» (15 вакансий от одной компании), «коммуникабельность» (2 компании); в парах и тройках весь топ-10 упирается в 350\,000 при 1--7 работодателях (highload + php7: 15 вакансий от одного работодателя). Это перепубликации одной высокооплачиваемой вакансии, а не рыночный сигнал. Вывод: порог 10 увеличивает покрытие витрины в 2--5 раз, но для рейтингов по зарплате нужен ещё фильтр по числу работодателей (\code{salary\_employers}), как в ДЗ\,3.
+
+\section{Усложнение: таблицы в объектном хранилище S3 (RustFS)}
+
+\textbf{Почему.} В ДЗ\,3 сырой CSV уже жил в RustFS, и вычисления читали его по S3 API. Хранить lakehouse-таблицы там же --- естественный следующий шаг: так Iceberg устроен в production (данные и метаданные в объектном хранилище, каталог отдельно), а на локальной папке не видно, как Iceberg обходится без rename и листинга каталогов, которых нет у S3.
+
+\textbf{Что сделано.} Warehouse каталога --- \code{s3://hh-iceberg/warehouse}, бакет создаётся кодом при первом запуске. Каталог остался SQLite-файлом (базовый вариант), но хранит только указатель на текущий \code{metadata.json} в S3; данные, манифесты и метаданные всех трёх слоёв лежат в RustFS:
+\begin{lstlisting}
+$ mc du --depth 4 hh/hh-iceberg/warehouse
+198MiB   2 objects  hh-iceberg/warehouse/bronze/it_vacancies/data
+ 13KiB   4 objects  hh-iceberg/warehouse/bronze/it_vacancies/metadata
+711KiB   2 objects  hh-iceberg/warehouse/gold/skill_stacks/data
+ 32KiB  11 objects  hh-iceberg/warehouse/gold/skill_stacks/metadata
+428KiB  10 objects  hh-iceberg/warehouse/silver/php_vacancies/data
+ 23KiB   5 objects  hh-iceberg/warehouse/silver/php_vacancies/metadata
+200MiB  34 objects  hh-iceberg/warehouse
+
+$ sqlite3 catalog/catalog.db 'select ... from iceberg_tables'
+hw6  bronze  it_vacancies   s3://hh-iceberg/warehouse/bronze/it_vacancies/metadata/00001-...metadata.json
+hw6  silver  php_vacancies  s3://hh-iceberg/warehouse/silver/php_vacancies/metadata/00002-...metadata.json
+hw6  gold    skill_stacks   s3://hh-iceberg/warehouse/gold/skill_stacks/metadata/00004-...metadata.json
+\end{lstlisting}
+У gold два data-файла --- по одному на версию витрины (hw3 и min10), оба живы, пока на первый ссылается тег. Полный листинг --- \code{report/logs/07\_storage.txt}; запросы к обеим версиям витрины --- раздел выше.
+
+\textbf{Трудности.}
+\begin{itemize}
+\item \code{pyarrow.fs.S3FileSystem} по умолчанию не создаёт бакеты (\code{allow\_bucket\_creation=False}), первый запуск упал с \code{Bucket 'hh-iceberg' not found} --- флаг включён в \code{common.ensure\_bucket}.
+\item Запись с партицией \code{month(...)} в PyIceberg 0.12 требует \code{pyiceberg-core} (Rust-реализация трансформаций), без неё \code{append} падает с \code{NotInstalledError}; extra добавлен в зависимости.
+\item \code{uv init} внутри репозитория молча добавил \code{hw6} в workspace корневого проекта и переписал корневой \code{uv.lock}; изменения откатаны, \code{hw6} --- самостоятельный проект со своим окружением.
+\item В Spark\,4 включён ANSI-режим: \code{cast} мусорной строки бросает исключение и роняет джоб; приведение типов сделано через \code{try\_cast} / \code{try\_to\_timestamp}, а \code{null} ловит проверка обязательных полей.
+\end{itemize}
+
+Поскольку таблицы живут в S3, подтверждения выше заменяют архив. Дополнительно в репозиторий положены \code{hw6/catalog/catalog.db} и архив \code{hw6/archive/lakehouse\_silver\_gold.tar.gz} (1{,}1 МБ: каталог и полная копия \code{silver/} и \code{gold/} из бакета, \code{mc mirror}); bronze (198 МиБ) в архив не входит.
+
+\section{Запуск}
+\begin{lstlisting}
+docker compose up -d                       # RustFS from HW3, :19000
+cd hw6 && uv sync
+uv run python -m lakehouse.bronze
+uv run python -m lakehouse.silver
+uv run python -m lakehouse.gold --min-n 30 --tag hw3
+uv run python -m lakehouse.compare_hw3
+uv run python -m lakehouse.gold --min-n 10 --tag min10
+uv run python -m lakehouse.snapshots
+\end{lstlisting}
+
+\end{document}

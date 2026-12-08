@@ -1,0 +1,135 @@
+
+=== gold.skill_stacks snapshots (metadata: inspect.snapshots) ===
+  2026-12-08 09:27:55.032000  snapshot_id 1927302058379312942  parent None  operation append  added-records 144342  deleted-records 0  total-records 144342
+  2026-12-08 09:29:33.917000  snapshot_id 6359716541536471433  parent 1927302058379312942  operation delete  added-records 0  deleted-records 144342  total-records 0
+  2026-12-08 09:29:34.237000  snapshot_id 3837841111052775123  parent 6359716541536471433  operation append  added-records 144342  deleted-records 0  total-records 144342
+
+=== gold.skill_stacks history (metadata log: snapshot-log) ===
+  2026-12-08 09:27:55 UTC  snapshot_id 1927302058379312942
+  2026-12-08 09:29:33 UTC  snapshot_id 6359716541536471433
+  2026-12-08 09:29:34 UTC  snapshot_id 3837841111052775123
+
+=== gold.skill_stacks refs (branches and tags) ===
+  hw3    tag    snapshot_id 1927302058379312942
+  main   branch snapshot_id 3837841111052775123
+  min10  tag    snapshot_id 3837841111052775123
+
+=== gold.skill_stacks metadata file ===
+  s3://hh-iceberg/warehouse/gold/skill_stacks/metadata/00004-868d29f4-2be8-4d05-bf4c-9f04e8868edf.metadata.json
+
+read version by tag 'hw3': snapshot_id 1927302058379312942
+read current version: snapshot_id 3837841111052775123
+  hw3      rows 144,342, min_salary_vacancies [30]
+  current  rows 144,342, min_salary_vacancies [10]
+
+=== version 'hw3' (min 30) vs current (min 10) ===
++---+------+----------+----------+--------+-----------+-------+---------+
+|  k|stacks|median_hw3|median_new|appeared|disappeared|changed|n_changed|
++---+------+----------+----------+--------+-----------+-------+---------+
+|  1|   955|        78|       153|      75|          0|      0|        0|
+|  2| 15921|       477|      1464|     987|          0|      0|        0|
+|  3|127466|      1051|      5151|    4100|          0|      0|        0|
++---+------+----------+----------+--------+-----------+-------+---------+
+
+
+=== top-10 skills by median salary, version hw3 (min 30) ===
++----------+----------------+----------------+-------------+
+|skill1    |salary_vacancies|salary_employers|median_salary|
++----------+----------------+----------------+-------------+
+|highload  |33              |14              |250000.0     |
+|golang    |38              |22              |232500.0     |
+|rabbitmq  |289             |114             |215000.0     |
+|solid     |95              |45              |200000.0     |
+|mongodb   |81              |40              |200000.0     |
+|clickhouse|57              |32              |200000.0     |
+|ci/cd     |47              |25              |200000.0     |
+|kafka     |32              |21              |200000.0     |
+|symfony   |417             |199             |180000.0     |
+|redis     |313             |145             |180000.0     |
++----------+----------------+----------------+-------------+
+only showing top 10 rows
+
+=== top-10 skills by median salary, version current (min 10) ===
++------------------+----------------+----------------+-------------+
+|skill1            |salary_vacancies|salary_employers|median_salary|
++------------------+----------------+----------------+-------------+
+|highload          |33              |14              |250000.0     |
+|ddd               |26              |15              |250000.0     |
+|go                |23              |13              |250000.0     |
+|коммуникабельность|17              |2               |250000.0     |
+|лидерские качества|15              |1               |250000.0     |
+|git-flow          |11              |3               |250000.0     |
+|postman           |11              |4               |250000.0     |
+|restapi           |10              |3               |250000.0     |
+|golang            |38              |22              |232500.0     |
+|unit testing      |21              |12              |230000.0     |
++------------------+----------------+----------------+-------------+
+only showing top 10 rows
+
+=== top-10 pairs by median salary, version hw3 (min 30) ===
++----------+----------+----------------+----------------+-------------+
+|skill1    |skill2    |salary_vacancies|salary_employers|median_salary|
++----------+----------+----------------+----------------+-------------+
+|php7      |rabbitmq  |47              |10              |300000.0     |
+|rabbitmq  |sql       |44              |19              |262500.0     |
+|backend   |php7      |40              |15              |262500.0     |
+|highload  |php       |31              |13              |261000.0     |
+|docker    |rabbitmq  |163             |59              |250000.0     |
+|postgresql|rabbitmq  |151             |60              |250000.0     |
+|rabbitmq  |yii2      |77              |13              |250000.0     |
+|docker    |php7      |72              |21              |250000.0     |
+|php7      |postgresql|67              |20              |250000.0     |
+|api       |rabbitmq  |57              |19              |250000.0     |
++----------+----------+----------------+----------------+-------------+
+only showing top 10 rows
+
+=== top-10 pairs by median salary, version current (min 10) ===
++--------+----------+----------------+----------------+-------------+
+|skill1  |skill2    |salary_vacancies|salary_employers|median_salary|
++--------+----------+----------------+----------------+-------------+
+|docker  |highload  |20              |4               |350000.0     |
+|highload|postgresql|20              |5               |350000.0     |
+|highload|rabbitmq  |18              |4               |350000.0     |
+|highload|symfony   |18              |4               |350000.0     |
+|highload|solid     |17              |2               |350000.0     |
+|highload|yii2      |17              |3               |350000.0     |
+|php7    |solid     |17              |3               |350000.0     |
+|highload|ооп       |16              |2               |350000.0     |
+|highload|php7      |15              |1               |350000.0     |
+|go      |sql       |11              |3               |350000.0     |
++--------+----------+----------------+----------------+-------------+
+only showing top 10 rows
+
+=== top-10 triples by median salary, version hw3 (min 30) ===
++--------+----------+----------+----------------+----------------+-------------+
+|skill1  |skill2    |skill3    |salary_vacancies|salary_employers|median_salary|
++--------+----------+----------+----------------+----------------+-------------+
+|mysql   |php7      |rabbitmq  |42              |6               |325000.0     |
+|rabbitmq|symfony   |yii2      |39              |4               |304500.0     |
+|php     |php7      |rabbitmq  |47              |10              |300000.0     |
+|docker  |php7      |rabbitmq  |42              |8               |300000.0     |
+|php7    |postgresql|rabbitmq  |38              |5               |300000.0     |
+|docker  |rabbitmq  |solid     |30              |8               |292250.0     |
+|docker  |php7      |postgresql|46              |10              |281250.0     |
+|docker  |mysql     |php7      |63              |15              |262500.0     |
+|docker  |php       |php7      |60              |18              |262500.0     |
+|php     |php7      |postgresql|59              |17              |262500.0     |
++--------+----------+----------+----------------+----------------+-------------+
+only showing top 10 rows
+
+=== top-10 triples by median salary, version current (min 10) ===
++----------+----------+----------+----------------+----------------+-------------+
+|skill1    |skill2    |skill3    |salary_vacancies|salary_employers|median_salary|
++----------+----------+----------+----------------+----------------+-------------+
+|mysql     |php7      |yii2      |23              |7               |350000.0     |
+|postgresql|solid     |ооп       |22              |6               |350000.0     |
+|php7      |postgresql|symfony   |21              |6               |350000.0     |
+|docker    |highload  |mysql     |19              |3               |350000.0     |
+|php7      |yii2      |ооп       |19              |3               |350000.0     |
+|docker    |highload  |php       |18              |3               |350000.0     |
+|docker    |php7      |yii2      |18              |4               |350000.0     |
+|highload  |php       |postgresql|18              |4               |350000.0     |
+|highload  |php       |rabbitmq  |18              |4               |350000.0     |
+|postgresql|solid     |yii2      |18              |3               |350000.0     |
++----------+----------+----------+----------------+----------------+-------------+
+only showing top 10 rows

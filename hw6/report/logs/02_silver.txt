@@ -1,0 +1,83 @@
+bronze rows in Spark: 229,388
+variant: role = 'Программист, разработчик' and lower(name) contains 'php': 5,382 rows
+dataset export date (max snapshot_date in bronze): 2024-09-15
+
+=== data quality checks ===
+  required_fields           violations     0  action: drop row
+  unique_vacancy_id         violations     0  action: keep latest snapshot
+  published_not_in_future   violations     0  action: drop row
+  salary_from_le_salary_to  violations     0  action: salary_net = null
+  salary_currency_rur       violations   141  action: salary_net = null
+  salary_net_in_range       violations     8  action: salary_net = null
+  skills_normalized         violations     0  action: fail job
+
+=== silver summary ===
++---------+-----------+-----------+-----------------+----------+---------------+--------------+
+|vacancies|with_skills|with_salary|salary_and_skills|median_net|first_published|last_published|
++---------+-----------+-----------+-----------------+----------+---------------+--------------+
+|5382     |4380       |3055       |2569             |140000.0  |2023-12-19     |2024-09-14    |
++---------+-----------+-----------+-----------------+----------+---------------+--------------+
+
++----------+------------+------------------------------------------------------------+-----------+---------+--------+-----+----------+---------------------------------------------------------+
+|vacancy_id|published_at|                                                        name|salary_from|salary_to|currency|gross|salary_net|                                                   skills|
++----------+------------+------------------------------------------------------------+-----------+---------+--------+-----+----------+---------------------------------------------------------+
+|  46231040|  2024-02-22|                               Middle / Senior PHP developer|    80000.0| 160000.0|     RUR|false|  120000.0|                  [laravel, php, sql, symfony, yii2, ооп]|
+|  76504823|  2024-07-14|                        Senior Full-stack Developer (PHP/JS)|       NULL|     NULL|    NULL| NULL|      NULL|                                                       []|
+|  80668430|  2024-03-04|                           Senior PHP developer (Full stack)|       NULL|     NULL|    NULL| NULL|      NULL|                                                       []|
+|  81566025|  2024-09-14|Junior/Junior+ PHP Разработчик (Junior/Junior+ PHP Backen...|       NULL|     NULL|    NULL| NULL|      NULL|              [backend, git, highload, linux, mysql, php]|
+|  85191297|  2023-12-28|                                        Senior Developer php|       NULL|     NULL|    NULL| NULL|      NULL|[agile project management, linux, memcached, mysql, php5]|
++----------+------------+------------------------------------------------------------+-----------+---------+--------+-----+----------+---------------------------------------------------------+
+only showing top 5 rows
+root
+ |-- source: string (nullable = true)
+ |-- vacancy_id: long (nullable = true)
+ |-- status: string (nullable = true)
+ |-- snapshot_date: date (nullable = true)
+ |-- published_at: date (nullable = true)
+ |-- area: string (nullable = true)
+ |-- employer_id: long (nullable = true)
+ |-- employer_inn: long (nullable = true)
+ |-- employer_ogrn: long (nullable = true)
+ |-- employer_name: string (nullable = true)
+ |-- name: string (nullable = true)
+ |-- role: string (nullable = true)
+ |-- sphere: string (nullable = true)
+ |-- salary_from: double (nullable = true)
+ |-- salary_to: double (nullable = true)
+ |-- currency: string (nullable = true)
+ |-- gross: boolean (nullable = true)
+ |-- experience: string (nullable = true)
+ |-- schedule: string (nullable = true)
+ |-- employment: string (nullable = true)
+ |-- key_skills_raw: string (nullable = true)
+ |-- skills: array (nullable = false)
+ |    |-- element: string (containsNull = false)
+ |-- url: string (nullable = true)
+ |-- salary_net: double (nullable = true)
+
+
+=== silver.php_vacancies partition spec ===
+[
+  1000: published_month: month(5)
+]
+
+=== silver.php_vacancies partitions ===
+  published_month=2023-12  records   371  files 1
+  published_month=2024-01  records   333  files 1
+  published_month=2024-02  records   689  files 1
+  published_month=2024-03  records   830  files 1
+  published_month=2024-04  records   263  files 1
+  published_month=2024-05  records   407  files 1
+  published_month=2024-06  records   345  files 1
+  published_month=2024-07  records   526  files 1
+  published_month=2024-08  records   897  files 1
+  published_month=2024-09  records   721  files 1
+  total records 5,382
+
+=== silver.php_vacancies data files ===
+  s3://hh-iceberg/warehouse/silver/php_vacancies/data/published_month=2023-12/00000-0-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+  s3://hh-iceberg/warehouse/silver/php_vacancies/data/published_month=2024-01/00000-1-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+  s3://hh-iceberg/warehouse/silver/php_vacancies/data/published_month=2024-02/00000-2-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+  ...
+
+total 9.4 s

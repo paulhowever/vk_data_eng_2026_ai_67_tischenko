@@ -1,0 +1,76 @@
+$ mc du --depth 4 hh/hh-iceberg/warehouse
+198MiB	2 objects	hh-iceberg/warehouse/bronze/it_vacancies/data
+13KiB	4 objects	hh-iceberg/warehouse/bronze/it_vacancies/metadata
+198MiB	6 objects	hh-iceberg/warehouse/bronze/it_vacancies
+198MiB	6 objects	hh-iceberg/warehouse/bronze
+711KiB	2 objects	hh-iceberg/warehouse/gold/skill_stacks/data
+32KiB	11 objects	hh-iceberg/warehouse/gold/skill_stacks/metadata
+743KiB	13 objects	hh-iceberg/warehouse/gold/skill_stacks
+743KiB	13 objects	hh-iceberg/warehouse/gold
+428KiB	10 objects	hh-iceberg/warehouse/silver/php_vacancies/data
+23KiB	5 objects	hh-iceberg/warehouse/silver/php_vacancies/metadata
+450KiB	15 objects	hh-iceberg/warehouse/silver/php_vacancies
+450KiB	15 objects	hh-iceberg/warehouse/silver
+200MiB	34 objects	hh-iceberg/warehouse
+
+$ mc ls -r --summarize hh/hh-iceberg/warehouse/silver hh/hh-iceberg/warehouse/gold
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2023-12/
+[2026-12-08 12:37:05 MSK]  35KiB STANDARD php_vacancies/data/published_month=2023-12/00000-0-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2024-01/
+[2026-12-08 12:37:05 MSK]  32KiB STANDARD php_vacancies/data/published_month=2024-01/00000-1-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2024-02/
+[2026-12-08 12:37:05 MSK]  50KiB STANDARD php_vacancies/data/published_month=2024-02/00000-2-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2024-03/
+[2026-12-08 12:37:05 MSK]  58KiB STANDARD php_vacancies/data/published_month=2024-03/00000-3-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2024-04/
+[2026-12-08 12:37:05 MSK]  28KiB STANDARD php_vacancies/data/published_month=2024-04/00000-4-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2024-05/
+[2026-12-08 12:37:05 MSK]  38KiB STANDARD php_vacancies/data/published_month=2024-05/00000-5-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2024-06/
+[2026-12-08 12:37:05 MSK]  32KiB STANDARD php_vacancies/data/published_month=2024-06/00000-6-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2024-07/
+[2026-12-08 12:37:05 MSK]  43KiB STANDARD php_vacancies/data/published_month=2024-07/00000-7-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2024-08/
+[2026-12-08 12:37:05 MSK]  61KiB STANDARD php_vacancies/data/published_month=2024-08/00000-8-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/data/published_month=2024-09/
+[2026-12-08 12:37:05 MSK]  52KiB STANDARD php_vacancies/data/published_month=2024-09/00000-9-80150073-155b-431b-bc5a-8405ef958f3a.parquet
+[2026-12-08 12:37:04 MSK]     0B STANDARD php_vacancies/metadata/
+[2026-12-08 12:37:04 MSK] 2.1KiB STANDARD php_vacancies/metadata/00000-aa395274-f242-4687-b7e7-64e2a46a12bb.metadata.json
+[2026-12-08 12:37:04 MSK] 2.3KiB STANDARD php_vacancies/metadata/00001-c011f40d-3118-4914-b3b5-39b457ef300f.metadata.json
+[2026-12-08 12:37:05 MSK] 3.2KiB STANDARD php_vacancies/metadata/00002-550e05f0-5e9c-415e-abdd-59a2da08148e.metadata.json
+[2026-12-08 12:37:05 MSK]  13KiB STANDARD php_vacancies/metadata/80150073-155b-431b-bc5a-8405ef958f3a-m0.avro
+[2026-12-08 12:37:05 MSK] 1.8KiB STANDARD php_vacancies/metadata/snap-3989371220278139174-0-80150073-155b-431b-bc5a-8405ef958f3a.avro
+
+Total Size: 450 KiB
+Total Objects: 26
+[2026-12-08 12:27:54 MSK] 352KiB STANDARD skill_stacks/data/00000-0-0c5d307c-d204-42db-b02d-b639a7ff2708.parquet
+[2026-12-08 12:29:34 MSK] 359KiB STANDARD skill_stacks/data/00000-0-69db725a-3243-48ef-bdf7-908524f42005.parquet
+[2026-12-08 12:27:54 MSK] 1.1KiB STANDARD skill_stacks/metadata/00000-d849f398-eb39-4c93-b85b-9469e360d5ec.metadata.json
+[2026-12-08 12:27:55 MSK] 1.9KiB STANDARD skill_stacks/metadata/00001-d0c2ff84-f16e-4e29-85bc-19b44a4fe365.metadata.json
+[2026-12-08 12:27:55 MSK] 2.1KiB STANDARD skill_stacks/metadata/00002-28c8b39b-c04a-4688-83df-011453ad669c.metadata.json
+[2026-12-08 12:29:34 MSK] 3.5KiB STANDARD skill_stacks/metadata/00003-289f3fdd-4371-4892-b212-581634f9603e.metadata.json
+[2026-12-08 12:29:34 MSK] 3.7KiB STANDARD skill_stacks/metadata/00004-868d29f4-2be8-4d05-bf4c-9f04e8868edf.metadata.json
+[2026-12-08 12:27:54 MSK] 4.8KiB STANDARD skill_stacks/metadata/0c5d307c-d204-42db-b02d-b639a7ff2708-m0.avro
+[2026-12-08 12:29:34 MSK] 4.8KiB STANDARD skill_stacks/metadata/69db725a-3243-48ef-bdf7-908524f42005-m0.avro
+[2026-12-08 12:29:33 MSK] 4.8KiB STANDARD skill_stacks/metadata/b4337427-1d95-44bc-84d6-62095b0b7770-m0.avro
+[2026-12-08 12:27:55 MSK] 1.7KiB STANDARD skill_stacks/metadata/snap-1927302058379312942-0-0c5d307c-d204-42db-b02d-b639a7ff2708.avro
+[2026-12-08 12:29:34 MSK] 1.8KiB STANDARD skill_stacks/metadata/snap-3837841111052775123-0-69db725a-3243-48ef-bdf7-908524f42005.avro
+[2026-12-08 12:29:33 MSK] 1.8KiB STANDARD skill_stacks/metadata/snap-6359716541536471433-0-b4337427-1d95-44bc-84d6-62095b0b7770.avro
+
+Total Size: 743 KiB
+Total Objects: 13
+
+$ mc ls -r hh/hh-iceberg/warehouse/bronze
+[2026-12-08 12:24:23 MSK] 122MiB STANDARD it_vacancies/data/00000-0-b04e1581-c039-4ed1-9939-7ee48aa7ad40.parquet
+[2026-12-08 12:24:23 MSK]  76MiB STANDARD it_vacancies/data/00000-1-b04e1581-c039-4ed1-9939-7ee48aa7ad40.parquet
+[2026-12-08 12:24:21 MSK] 2.0KiB STANDARD it_vacancies/metadata/00000-17c231bd-0662-4367-9dc4-ba2f45871485.metadata.json
+[2026-12-08 12:24:23 MSK] 2.8KiB STANDARD it_vacancies/metadata/00001-a4a2bb4e-bc71-413e-b7c7-3b5f73b5baf1.metadata.json
+[2026-12-08 12:24:23 MSK] 6.7KiB STANDARD it_vacancies/metadata/b04e1581-c039-4ed1-9939-7ee48aa7ad40-m0.avro
+[2026-12-08 12:24:23 MSK] 1.7KiB STANDARD it_vacancies/metadata/snap-1766657093536508697-0-b04e1581-c039-4ed1-9939-7ee48aa7ad40.avro
+
+$ sqlite3 catalog/catalog.db 'select * from iceberg_tables'
+catalog_name  table_namespace   table_name                                                   metadata_location
+------------  ---------------  -------------  ----------------------------------------------------------------------------------------------------------------
+hw6           bronze           it_vacancies   s3://hh-iceberg/warehouse/bronze/it_vacancies/metadata/00001-a4a2bb4e-bc71-413e-b7c7-3b5f73b5baf1.metadata.json
+hw6           gold             skill_stacks   s3://hh-iceberg/warehouse/gold/skill_stacks/metadata/00004-868d29f4-2be8-4d05-bf4c-9f04e8868edf.metadata.json
+hw6           silver           php_vacancies  s3://hh-iceberg/warehouse/silver/php_vacancies/metadata/00002-550e05f0-5e9c-415e-abdd-59a2da08148e.metadata.json

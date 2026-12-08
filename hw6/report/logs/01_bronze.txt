@@ -1,0 +1,43 @@
+read /Users/paveltischenko/Downloads/it_vacancies_2024.csv: 229,388 rows, 23 columns, 823 MiB in Arrow, 0.4 s
+column types: ['string']
+unique vacancy_id: 229,388
+
+=== bronze.it_vacancies schema ===
+table {
+  1: source: optional string
+  2: vacancy_id: optional string
+  3: status: optional string
+  4: snapshot_date: optional string
+  5: published_at: optional string
+  6: area: optional string
+  7: employer_id: optional string
+  8: employer_inn: optional string
+  9: employer_ogrn: optional string
+  10: employer_name: optional string
+  11: name: optional string
+  12: role: optional string
+  13: sphere: optional string
+  14: salary_from: optional string
+  15: salary_to: optional string
+  16: currency: optional string
+  17: gross: optional string
+  18: experience: optional string
+  19: schedule: optional string
+  20: employment: optional string
+  21: key_skills: optional string
+  22: description: optional string
+  23: url: optional string
+}
+
+=== bronze.it_vacancies current snapshot ===
+snapshot_id 1766657093536508697, operation append
+  added-records: 229388
+  added-data-files: 2
+  added-files-size: 208050151
+  total-records: 229388
+
+=== bronze.it_vacancies data files ===
+  PARQUET   143,842 rows    122.5 MiB  s3://hh-iceberg/warehouse/bronze/it_vacancies/data/00000-0-b04e1581-c039-4ed1-9939-7ee48aa7ad40.parquet
+  PARQUET    85,546 rows     76.0 MiB  s3://hh-iceberg/warehouse/bronze/it_vacancies/data/00000-1-b04e1581-c039-4ed1-9939-7ee48aa7ad40.parquet
+
+total 4.6 s
